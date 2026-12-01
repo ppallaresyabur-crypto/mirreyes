@@ -35,7 +35,7 @@ body{background:#e9edf2;color:#1d2733;font-family:-apple-system,"DejaVu Sans","N
 <div class="t w"><div class="h">Clima</div><div class="v"><span id="wT">--/--°</span><small id="wLl">--% lluvia</small></div></div></div>
 <div class="t av" id="listaAvisos"></div>
 <script>
-const MISA={
+let MISA={
 "2026-10-21": [
 "Sí",
 "7:15–8:15",
@@ -825,24 +825,28 @@ const EPACTA={
 };
 
 const COLORES={blanco:"#f4efe6",verde:"#43a047",rojo:"#d64541",morado:"#8e5bb5",rosa:"#e58fb2",azul:"#4a7fd0"};
-const TURNOS={"2026-10-21":"Cheve","2026-10-22":"Pedro","2026-10-23":"P. Bernardo","2026-10-24":"Tito","2026-10-25":"Arthur","2026-10-26":"Migue","2026-10-27":"P. Vicente","2026-10-28":"George","2026-10-29":"P. Quico","2026-10-30":"Guy","2026-10-31":"Pedro","2026-11-01":"P. Bernardo","2026-11-02":"Tito","2026-11-03":"Arthur","2026-11-04":"Migue"};
+let TURNOS={"2026-10-21":"Cheve","2026-10-22":"Pedro","2026-10-23":"P. Bernardo","2026-10-24":"Tito","2026-10-25":"Arthur","2026-10-26":"Migue","2026-10-27":"P. Vicente","2026-10-28":"George","2026-10-29":"P. Quico","2026-10-30":"Guy","2026-10-31":"Pedro","2026-11-01":"P. Bernardo","2026-11-02":"Tito","2026-11-03":"Arthur","2026-11-04":"Migue"};
 const NOMBRE=n=>n==="Wicho"?"ウィチョ":n;
+const SAC={BCC:"P. Bernardo",VST:"P. Vicente",JHV:"P. Josefo",PPC:"P. Pablo",JPW:"P. Juan Pablo",MST:"P. Miguel",FUC:"P. Quico",RGG:"P. Rogelio"};
+const nom=n=>SAC[n]||NOMBRE(n);
+const nomIni=s=>String(s).replace(/\b(BCC|VST|JHV|PPC|JPW|MST|FUC|RGG)\b/g,m=>SAC[m]);
+const limpiaCumple=s=>String(s||"").replace(/\bconfiden\w*/gi,"").replace(/\b(?:19|20)\d{2}\b/g,"").replace(/\b\d{1,3}\s*años?\b/gi,"").replace(/\p{Extended_Pictographic}/gu,"").replace(/\(\s*\)|\[\s*\]/g,"").replace(/\s{2,}/g," ").trim();
 const RTM_CHARLA={1:"Arthur",2:"Guy",3:"Cheve",4:"Tito",5:"Lalo",6:"César",7:"Güicho",8:"Arthur",9:"Guy",10:"Lalo",11:"Tito",12:"Tito"};
 function segundoDomingo(y,m0){const d=new Date(y,m0,1);return 1+((7-d.getDay())%7)+7;}
 function charlaRtm(now){const y=now.getFullYear(),m0=now.getMonth();const start=new Date(y,m0,1,0,0,0,0);const end=new Date(y,m0,segundoDomingo(y,m0),11,30,0,0);return(now>=start&&now<=end)?RTM_CHARLA[m0+1]:null;}
 
 // Comidas tab (written by the routines): fecha -> {desayuno, cena}
 let COMIDAS={"2026-10-22":{desayuno:6,desayunoNota:"+2 táper",comida:9,comidaNota:"+1 táper",cena:7},"2026-10-23":{desayuno:8,desayunoNota:"+1 táper"},"2026-10-24":{desayuno:9,desayunoNota:"+1 táper",cena:6},"2026-10-25":{desayuno:9,desayunoNota:"+1 táper",cena:9},"2026-10-26":{desayuno:7,desayunoNota:"+1 táper"},"2026-10-27":{desayuno:7,desayunoNota:"+1 táper"},"2026-10-28":{desayuno:8,desayunoNota:"+1 táper"},"2026-10-29":{desayuno:7,desayunoNota:"+1 táper"},"2026-10-30":{desayuno:9}};
-const CUMPLES=[["11-01","P. Vicente"],["11-25","P. Rogelio"]];
+let CUMPLES=[["11-01","P. Vicente"],["11-25","P. Rogelio"]];
 // Avisos tab: [desde, horaDesde, hasta, horaHasta, texto, tipo, destacado, tamaño Chico/Normal/Grande]
-const AVISOS=[
+let AVISOS=[
  ["2026-11-01","","2026-11-01","","Cumpleaños del P. Vicente","Cumpleaños","No","Chico"],
  ["2026-11-25","","2026-11-25","","Cumpleaños del P. Rogelio","Cumpleaños","No","Chico"],
  ["2026-10-22","","2026-10-23","23:59","Sábado: Convivencia abierta de supernumerarios, en la mañana.","Evento","Sí","Normal"],
  ["2026-10-30","","2026-11-01","23:59","Domingo 1: duermen en casa el P. Ricardo Sánchez, el P. Enrique Arce y el P. José Ángel Márquez.","Visita","Sí","Normal"],
  ["2026-10-26","","2026-10-31","23:59","Domingo 1: cumpleaños del P. Vicente","Evento","Sí","Normal"]];
 // Visitantes tab: [fecha(desde), nombre, hora, nota, hasta] -> Normal notice on its date
-const VISITANTES=[["2026-10-22","Txema Díaz-Donorroso","","Se va el sábado 24","2026-10-24"],["2026-11-10","Emilio Maus","","Duerme el 10 y el 11","2026-11-12"]];
+let VISITANTES=[["2026-10-22","Txema Díaz-Donorroso","","Se va el sábado 24","2026-10-24"],["2026-11-10","Emilio Maus","","Duerme el 10 y el 11","2026-11-12"]];
 const EJEMPLO_GRANDE="Hoy: comida con invitados · 14:30";
 const DIAS=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"],MESES=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
 const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
@@ -861,19 +865,21 @@ function render(){const now=ahora(),man=new Date(now);man.setDate(now.getDate()+
  const mm=MISA[ymd(man)],B=misaBox;
  if(!mm){B.className="t mi na";mHay.textContent="Misa: por confirmar";}
  else if(mm[0]==="No"){B.className="t mi no";mHay.textContent="✕ No hay Misa";}
- else{B.className="t mi si";mHay.textContent=`✓ Sí hay Misa · ${mm[1].split("–")[0]} · ${mm[2]}`;}
+ else{const sac=SAC[mm[7]]||"";B.className="t mi si";mHay.textContent=`✓ Sí hay Misa · ${String(mm[1]||"").split("–")[0]} · ${mm[2]}${sac?" · "+sac:""}`;}
+ {let fs=19.5;mHay.style.fontSize=fs+"px";while(mHay.scrollWidth>mHay.clientWidth&&fs>13){fs-=0.5;mHay.style.fontSize=fs+"px";}}
  const ep=EPACTA[ymd(man)],E=mEp;
  if(ep){const fi=/^(Solemnidad|Fiesta)/.test(ep[2]);const c=ep[1].split(" ")[0];E.className="ep"+(fi?" fiesta":"");
   E.innerHTML=`<div class="cel">${fi?"★ ":""}${esc(ep[0])}</div><div class="meta"><span class="pill"><span class="dot" style="background:${COLORES[c]||"#888"}"></span>${esc(ep[1])}</span>`+
    (ep[2]?`<span class="pill${fi?" rk":""}">${esc(ep[2])}</span>`:"")+(ep[3]?`<span class="pill fa">${esc(ep[3])}</span>`:"")+`</div>`+(SINSUF(ep[4])&&SINSUF(ep[4]).length<60?`<div class="nt">${esc(SINSUF(ep[4]))}</div>`:"");}
  else{E.className="ep";E.innerHTML=`<div class="nt">Epacta: pendiente</div>`;}
  {const k=COMIDAS[ymd(man)]||{};cD.textContent=k.desayuno??"—";cDn.textContent=k.desayunoNota||"";}
- tHoy.textContent=NOMBRE(TURNOS[ymd(ahora())]||"—");{let fs=19;tHoy.style.fontSize=fs+"px";while(tHoy.scrollWidth>tHoy.clientWidth&&fs>13){fs-=0.5;tHoy.style.fontSize=fs+"px";}}{const tm=TURNOS[ymd(man)];tMan.textContent=tm?"Mañana: "+NOMBRE(tm):"";tMan.style.display=tm?"":"none";}{const rtm=charlaRtm(ahora());tRtm.textContent=rtm?"Charla del rtm · "+rtm:"";tRtm.style.display=rtm?"":"none";}
- const a0=new Date(man);a0.setHours(12,0);const act=AVISOS.filter(a=>avisoActivo(a,a0)).map(a=>a[4]);
+ const fit=(el,max,min)=>{if(getComputedStyle(el).display==="none")return;let fs=max;el.style.fontSize=fs+"px";while(el.scrollWidth>el.clientWidth&&fs>min){fs-=0.5;el.style.fontSize=fs+"px";}};
+ tHoy.textContent=nom(TURNOS[ymd(ahora())]||"—");fit(tHoy,19,13);{const tm=TURNOS[ymd(man)];tMan.textContent=tm?"Mañana: "+nom(tm):"";tMan.style.display=tm?"":"none";fit(tMan,13,9);}{const rtm=charlaRtm(ahora());tRtm.textContent=rtm?"Charla del rtm · "+nom(rtm):"";tRtm.style.display=rtm?"":"none";fit(tRtm,13,9);}
+ const a0=new Date(man);a0.setHours(12,0);const act=AVISOS.filter(a=>avisoActivo(a,a0)&&!/confiden/i.test((a[4]||"")+(a[5]||""))).map(a=>/cumple/i.test(a[5]||"")?limpiaCumple(a[4]):a[4]);
  {const hoy=ahora(),sf=SUFRAGIO(hoy);if(sf)act.unshift(SUF_EMO(hoy)+" Sufragios de hoy: "+sf);}
- VISITANTES.filter(v=>v[0]<=ymd(man)&&ymd(man)<=(v[4]||v[0])).forEach(v=>act.push(`Visita: ${v[1]}${v[4]&&v[4]!==v[0]&&ymd(man)===v[4]?" (se va ese día)":""}`));
- const md=man.getTime();CUMPLES.forEach(c=>{const [mo,d]=c[0].split("-").map(Number);const t=new Date(man.getFullYear(),mo-1,d,12);const dd=(t-md)/864e5;if(dd>=-1&&dd<=3&&!act.some(x=>x.includes(c[1])))act.push(`🎂 ${c[1]} · ${d} ${MESES[mo-1].slice(0,3)}`);});
- listaAvisos.innerHTML=`<b>Avisos</b>`+(act.length?act.map(esc).join(" · "):"Sin avisos");
+ VISITANTES.filter(v=>v[0]<=ymd(man)&&ymd(man)<=(v[4]||v[0])&&!/confiden/i.test(v[1]||"")).forEach(v=>act.push(`Visita: ${v[1]}${v[4]&&v[4]!==v[0]&&ymd(man)===v[4]?" (se va ese día)":""}`));
+ const md=man.getTime();CUMPLES.forEach(c=>{const [mo,d]=c[0].split("-").map(Number);const t=new Date(man.getFullYear(),mo-1,d,12);const dd=(t-md)/864e5;const nombre=limpiaCumple(c[1]);if(nombre&&dd>=-1&&dd<=3&&!act.some(x=>x.includes(nombre)))act.push(`🎂 ${nombre} · ${d} ${MESES[mo-1].slice(0,3)}`);});
+ listaAvisos.innerHTML=`<b>Avisos</b>`+(act.length?act.map(a=>esc(nomIni(a))).join(" · "):"Sin avisos");
  listaAvisos.style.display=act.length?"":"none";}
 const SUF_RX=/\s*(Inicia el 1er novenario por los fieles de la Obra fallecidos|\d°\s*día del (1er|2°) Novenario|2° novenario por los fieles de la Obra fallecidos\.?)/gi;
 const SUF_MISA=/Misa por (los fieles de la Obra fallecidos desde el 2-XI del año anterior|los Difuntos de la Región|los cp, ae y bienhechores fallecidos|los padres fallecidos de todos los fieles de la Obra)/gi;
@@ -887,7 +893,7 @@ async function clima(){try{const r=await fetch("https://api.open-meteo.com/v1/fo
  const d=(await r.json()).daily;const n=ahora(),m=new Date(n);m.setDate(n.getDate()+1);const i=Math.max(0,d.time.indexOf(ymd(m)));
  wT.textContent=WMO(d.weather_code[i])+` ${Math.round(d.temperature_2m_min[i])}/${Math.round(d.temperature_2m_max[i])}°`;wLl.textContent=`${d.precipitation_probability_max[i]}% lluvia`;}catch(e){console.log(e)}}
 
-/* ---- Comidas en vivo desde la hoja "Pantalla Naciones Unidas"; si falla, se queda el COMIDAS de arriba como respaldo */
+/* ---- Datos en vivo desde la hoja "Pantalla Naciones Unidas". Si una pestaña falla, se queda su respaldo embebido. */
 const SHEET_ID_C="1M5JRw0oF-7KKrirtElFJocPyhwfvTJoriLYul5BGSD0";
 function csvC(t){const R=[];let row=[],c="",q=false;for(let i=0;i<t.length;i++){const ch=t[i];
  if(q){if(ch=='"'){if(t[i+1]=='"'){c+='"';i++;}else q=false;}else c+=ch;}
@@ -895,13 +901,25 @@ function csvC(t){const R=[];let row=[],c="",q=false;for(let i=0;i<t.length;i++){
  if(c||row.length){row.push(c);R.push(row);}return R;}
 const F8C=d=>{d=(d||"").trim();const m=d.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return m[1]+"-"+m[2].padStart(2,"0")+"-"+m[3].padStart(2,"0");
  const k=d.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);if(k)return k[3]+"-"+k[1].padStart(2,"0")+"-"+k[2].padStart(2,"0");return d;};
-async function comidasVivo(){try{const r=await fetch(`https://docs.google.com/spreadsheets/d/${SHEET_ID_C}/gviz/tq?tqx=out:csv&headers=1&sheet=Comidas&t=${Date.now()}`,{cache:"no-store"});
- if(!r.ok)throw new Error("Comidas "+r.status);const t=await r.text();if(/^\s*</.test(t))throw new Error("Comidas no CSV");
- const o={};csvC(t).slice(1).forEach(x=>{x=x.map(v=>(v||"").trim());const f=F8C(x[0]);if(!/^\d{4}-\d{2}-\d{2}$/.test(f))return;
-  const n=v=>v===""||isNaN(+v)?undefined:+v;const nota=x[4]||"";const md=nota.match(/desayuno[^:]*:\s*(\d+)/i);const tp=nota.match(/\(([^)]*t[aá]per[^)]*)\)/i);
-  const e={desayuno:n(x[1])??(md?+md[1]:undefined),comida:n(x[2]),cena:n(x[3])};if(tp)e.desayunoNota=tp[1].trim();o[f]=e;});
- if(Object.keys(o).length){COMIDAS=Object.assign({},COMIDAS,o);render();}}catch(e){console.log("Comidas respaldo:",e);}}
-render();clima();comidasVivo();setInterval(()=>{comidasVivo();clima()},30*60*1000);
+const HM=h=>(h||"").replace(/^0(\d):/,"$1:").replace(/:00$/,":00");
+const MES3={ene:1,feb:2,mar:3,abr:4,may:5,jun:6,jul:7,ago:8,sep:9,oct:10,nov:11,dic:12};
+async function tabCsv(n){const r=await fetch(`https://docs.google.com/spreadsheets/d/${SHEET_ID_C}/gviz/tq?tqx=out:csv&headers=1&sheet=${encodeURIComponent(n)}&t=${Date.now()}`,{cache:"no-store"});
+ if(!r.ok)throw new Error(n+" "+r.status);const t=await r.text();if(/^\s*</.test(t))throw new Error(n+" no CSV");return csvC(t).slice(1).map(row=>row.map(x=>(x||"").trim()));}
+const VIVO={
+ Misa:r=>{const o={};r.forEach(x=>{const f=F8C(x[0]);if(!/^\d{4}-\d{2}-\d{2}$/.test(f))return;const no=/^no/i.test(x[1]||"");let h=x[2]||"";
+  const nu=h.match(/NU\s*([\d:]+\s*-\s*[\d:]+)/i);const bo=/\(bosque\)/i.test(x[1]||"")||(/^\s*bosque/i.test(h)&&!nu);
+  h=nu?nu[1]:h.replace(/bosque/i,"").trim();
+  const d=x[3]||"";const pn=d.match(/NU\s+([A-Z]{2,4})/),pb=d.match(/Bosque\s+([A-Z]{2,4})/);const ini=bo?(pb?pb[1]:(d.match(/[A-Z]{3}/)||[""])[0]):(pn?pn[1]:(/^\s*bosque/i.test(d)?"":(d.match(/[A-Z]{3}/)||[""])[0]));
+  o[f]=[no?"No":"Sí",h.replace(/\s*-\s*/,"–"),bo?"Bosque":"Mirreyes","",x[4]||"",(x[5]||"").trim(),(x[6]||"").trim(),ini,(x[7]||"").trim()];});if(Object.keys(o).length)MISA=o;},
+ Turnos:r=>{const o={};r.forEach(x=>{const f=F8C(x[0]);if(/^\d{4}-\d{2}-\d{2}$/.test(f)&&x[2]&&(!x[1]||/turno/i.test(x[1])))o[f]=x[2];});if(Object.keys(o).length)TURNOS=o;},
+ Comidas:r=>{const o={};r.forEach(x=>{const f=F8C(x[0]);if(!/^\d{4}-\d{2}-\d{2}$/.test(f))return;const n=v=>v===""||isNaN(+v)?undefined:+v;const nota=x[4]||"";const md=nota.match(/desayuno[^:]*:\s*(\d+)/i);const tp=nota.match(/\(([^)]*t[aá]per[^)]*)\)/i);
+  const e={desayuno:n(x[1])??(md?+md[1]:undefined),comida:n(x[2]),cena:n(x[3])};if(tp)e.desayunoNota=tp[1].trim();o[f]=e;});if(Object.keys(o).length)COMIDAS=Object.assign({},COMIDAS,o);},
+ Visitantes:r=>{const o=r.filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(F8C(x[0]))&&x[1]&&!/confiden/i.test(x[1]+(x[3]||""))).map(x=>[F8C(x[0]),limpiaCumple(x[1])||x[1],x[2]||"","",F8C(x[4]||"")]);if(o.length)VISITANTES=o;},
+ Avisos:r=>{const o=r.filter(x=>x[4]&&!/ver Comidas/i.test(x[4])&&!/confiden/i.test((x[4]||"")+(x[5]||""))).map(x=>[F8C(x[0]),HM(x[1]),F8C(x[2]),HM(x[3]),x[4],x[5]||"",x[6]||"",x[7]||"Normal"]);if(o.length)AVISOS=o;},
+ "Cumpleaños":r=>{const o=[];r.forEach(x=>{const m=(x[0]||"").toLowerCase().match(/^(\d{1,2})-([a-z]{3})/);const nombre=limpiaCumple(x[1]||"");if(m&&nombre&&MES3[m[2]]&&!/confiden/i.test(x[1]||""))o.push([String(MES3[m[2]]).padStart(2,"0")+"-"+m[1].padStart(2,"0"),nombre]);});if(o.length)CUMPLES=o;}
+};
+async function datosVivo(){let ok=false;await Promise.all(Object.keys(VIVO).map(async n=>{try{VIVO[n](await tabCsv(n));ok=true;}catch(e){console.log(n+" respaldo:",e);}}));if(ok)render();}
+render();clima();datosVivo();setInterval(()=>{datosVivo();clima()},30*60*1000);
 </script><div style="display:flex;gap:8px;flex:none"><a href="https://docs.google.com/forms/d/e/1FAIpQLSedxR44Wd56mPucRAxS_XTjJzlL_smq_gELbzzUXZ0eMFgxzw/viewform" target="_blank" rel="noopener" style="display:block;flex:1;padding:12px 6px;border-radius:14px;background:#1565c0;color:#fff;font-size:16px;font-weight:700;text-align:center;text-decoration:none">📝 Envía tu incidencia</a><button id="btnCta" style="flex:1;padding:12px 6px;border:0;border-radius:14px;background:#a8741a;color:#fff;font-size:16px;font-weight:700;font-family:inherit">💳 Cuentas</button></div><div id="cta" style="display:none;position:fixed;inset:0;background:#e9edf2;padding:10px;flex-direction:column;gap:8px;z-index:9;overflow:auto"><style>#cta .t{flex:none}</style>
 <div class="t top" style="font-size:19px">Cuentas para transferencias</div>
 <div class="t" style="padding:8px 12px"><div style="font-size:22px;font-weight:800;color:#1d2733">Pensión a la AO</div>
