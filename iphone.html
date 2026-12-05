@@ -2,11 +2,11 @@
 <meta name="format-detection" content="telephone=no,date=no,address=no,email=no">
 <style>a[x-apple-data-detectors],a[href^="tel"]{color:inherit!important;text-decoration:none!important;font:inherit!important}</style>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes"><title>Recordatorio · mañana</title>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><link rel="icon" href="icon-192.png"><title>Pantalla Naciones Unidas</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-html,body{width:390px;height:490px;overflow:hidden}
-body{background:#e9edf2;color:#1d2733;font-family:-apple-system,"DejaVu Sans","Noto Sans","Noto Sans CJK JP",Arial,sans-serif;padding:10px;display:flex;flex-direction:column;gap:8px}
+html,body{width:100%;min-height:490px;overflow-x:hidden}
+body{background:#e9edf2;color:#1d2733;font-family:-apple-system,"DejaVu Sans","Noto Sans","Noto Sans CJK JP",Arial,sans-serif;padding:10px;display:flex;flex-direction:column;gap:8px;max-width:480px;margin:0 auto;min-height:100vh}
 .t{background:#fff;border-radius:16px;padding:9px 12px;box-shadow:0 2px 6px #0001}
 .h{font-size:11px;font-weight:700;color:#6b7785;text-transform:uppercase;letter-spacing:1px}
 .top{background:#1d2733;color:#fff;font-size:22px;font-weight:700;padding:8px 14px}
@@ -28,7 +28,7 @@ body{background:#e9edf2;color:#1d2733;font-family:-apple-system,"DejaVu Sans","N
 .av{font-size:16px;background:#fff3cd;padding:8px 12px}
 .av b{font-size:11px;color:#8a5a00;text-transform:uppercase;letter-spacing:1px;margin-right:6px}
 </style></head><body>
-<div class="t top" id="fecha"></div>
+<div class="t top" style="display:flex;align-items:baseline;justify-content:space-between;gap:8px"><span id="fecha"></span><span id="est" style="font-size:11px;font-weight:400;opacity:.8;white-space:nowrap"></span></div>
 <div class="t mi" id="misaBox"><div class="y" id="mHay"></div><div class="ep" id="mEp"></div></div>
 <div class="row"><div class="t"><div class="h">Turno</div><div class="v" id="tHoy">—</div><div class="s" id="tMan"></div><div class="s" id="tRtm" style="display:none"></div></div>
 <div class="t"><div class="h">Desayuno</div><div class="v"><span id="cD">—</span> lugares<small id="cDn"></small></div></div>
@@ -826,7 +826,7 @@ const EPACTA={
 
 const COLORES={blanco:"#f4efe6",verde:"#43a047",rojo:"#d64541",morado:"#8e5bb5",rosa:"#e58fb2",azul:"#4a7fd0"};
 let TURNOS={"2026-10-21":"Cheve","2026-10-22":"Pedro","2026-10-23":"P. Bernardo","2026-10-24":"Tito","2026-10-25":"Arthur","2026-10-26":"Migue","2026-10-27":"P. Vicente","2026-10-28":"George","2026-10-29":"P. Quico","2026-10-30":"Guy","2026-10-31":"Pedro","2026-11-01":"P. Bernardo","2026-11-02":"Tito","2026-11-03":"Arthur","2026-11-04":"Migue"};
-const NOMBRE=n=>n==="Wicho"?"ウィチョ":n;
+const NOMBRE=n=>n;
 const SAC={BCC:"P. Bernardo",VST:"P. Vicente",JHV:"P. Josefo",PPC:"P. Pablo",JPW:"P. Juan Pablo",MST:"P. Miguel",FUC:"P. Quico",RGG:"P. Rogelio"};
 const nom=n=>SAC[n]||NOMBRE(n);
 const nomIni=s=>String(s).replace(/\b(BCC|VST|JHV|PPC|JPW|MST|FUC|RGG)\b/g,m=>SAC[m]);
@@ -860,25 +860,31 @@ function avisoActivo(a,now){const hoy=ymd(now),m=now.getHours()*60+now.getMinute
  if(a[1]&&m<mins(a[1]))return false; if(a[3]&&m>=mins(a[3]))return false; return true;}
 const esc=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
 const Cap=s=>s[0].toUpperCase()+s.slice(1);
-function render(){const now=ahora(),man=new Date(now);man.setDate(now.getDate()+1);
- fecha.textContent=`Mañana ${DIAS[man.getDay()]} ${man.getDate()} ${MESES[man.getMonth()].slice(0,3)}`;
- const mm=MISA[ymd(man)],B=misaBox;
+const CORTE_MAN=20*60; // desde las 20:00 muestra mañana (recordatorio); antes, hoy
+function diaVista(){const n=ahora(),x=new Date(n);if(n.getHours()*60+n.getMinutes()>=CORTE_MAN)x.setDate(n.getDate()+1);return x;}
+function render(){const now=ahora(),man=new Date(now);man.setDate(now.getDate()+1);const esMan=now.getHours()*60+now.getMinutes()>=CORTE_MAN,dv=esMan?man:now;
+ fecha.textContent=`${esMan?"Mañana":"Hoy"} ${DIAS[dv.getDay()]} ${dv.getDate()} ${MESES[dv.getMonth()].slice(0,3)}`;
+ const mm=MISA[ymd(dv)],B=misaBox;
  if(!mm){B.className="t mi na";mHay.textContent="Misa: por confirmar";}
  else if(mm[0]==="No"){B.className="t mi no";mHay.textContent="✕ No hay Misa";}
- else{const sac=SAC[mm[7]]||"";B.className="t mi si";mHay.textContent=`✓ Sí hay Misa · ${String(mm[1]||"").split("–")[0]} · ${mm[2]}${sac?" · "+sac:""}`;}
- {let fs=19.5;mHay.style.fontSize=fs+"px";while(mHay.scrollWidth>mHay.clientWidth&&fs>13){fs-=0.5;mHay.style.fontSize=fs+"px";}}
- const ep=EPACTA[ymd(man)],E=mEp;
+ else{const sac=SAC[mm[7]]||"";B.className="t mi si";
+  const l1=`✓ Sí hay Misa · ${mm[1]||""} · ${mm[2]}${sac?" · "+sac:""}`;
+  const l2=mm[3]?`Bosque ${mm[3]}${SAC[mm[9]]?" · "+SAC[mm[9]]:""}`:"";
+  mHay.style.whiteSpace=l2?"normal":"nowrap";
+  mHay.innerHTML=l2?`${esc(l1)}<small style="display:block;font-size:14px;font-weight:700;margin-top:2px">${esc(l2)}</small>`:esc(l1);}
+ {let fs=19.5;mHay.style.fontSize=fs+"px";while(mHay.scrollWidth>mHay.clientWidth&&fs>12){fs-=0.5;mHay.style.fontSize=fs+"px";}}
+ const ep=EPACTA[ymd(dv)],E=mEp;
  if(ep){const fi=/^(Solemnidad|Fiesta)/.test(ep[2]);const c=ep[1].split(" ")[0];E.className="ep"+(fi?" fiesta":"");
   E.innerHTML=`<div class="cel">${fi?"★ ":""}${esc(ep[0])}</div><div class="meta"><span class="pill"><span class="dot" style="background:${COLORES[c]||"#888"}"></span>${esc(ep[1])}</span>`+
    (ep[2]?`<span class="pill${fi?" rk":""}">${esc(ep[2])}</span>`:"")+(ep[3]?`<span class="pill fa">${esc(ep[3])}</span>`:"")+`</div>`+(SINSUF(ep[4])&&SINSUF(ep[4]).length<60?`<div class="nt">${esc(SINSUF(ep[4]))}</div>`:"");}
  else{E.className="ep";E.innerHTML=`<div class="nt">Epacta: pendiente</div>`;}
- {const k=COMIDAS[ymd(man)]||{};cD.textContent=k.desayuno??"—";cDn.textContent=k.desayunoNota||"";}
+ {const k=COMIDAS[ymd(dv)]||{};cD.textContent=k.desayuno??"—";cDn.textContent=k.desayunoNota||"";}
  const fit=(el,max,min)=>{if(getComputedStyle(el).display==="none")return;let fs=max;el.style.fontSize=fs+"px";while(el.scrollWidth>el.clientWidth&&fs>min){fs-=0.5;el.style.fontSize=fs+"px";}};
- tHoy.textContent=nom(TURNOS[ymd(ahora())]||"—");fit(tHoy,19,13);{const tm=TURNOS[ymd(man)];tMan.textContent=tm?"Mañana: "+nom(tm):"";tMan.style.display=tm?"":"none";fit(tMan,13,9);}{const rtm=charlaRtm(ahora());tRtm.textContent=rtm?"Charla del rtm · "+nom(rtm):"";tRtm.style.display=rtm?"":"none";fit(tRtm,13,9);}
- const a0=new Date(man);a0.setHours(12,0);const act=AVISOS.filter(a=>avisoActivo(a,a0)&&!/confiden/i.test((a[4]||"")+(a[5]||""))).map(a=>/cumple/i.test(a[5]||"")?limpiaCumple(a[4]):a[4]);
+ tHoy.textContent=nom(TURNOS[ymd(dv)]||"—");fit(tHoy,19,13);{const otro=esMan?TURNOS[ymd(ahora())]:TURNOS[ymd(man)];tMan.textContent=otro?(esMan?"Hoy: ":"Mañana: ")+nom(otro):"";tMan.style.display=otro?"":"none";fit(tMan,13,9);}{const rtm=charlaRtm(ahora());tRtm.textContent=rtm?"Charla del rtm · "+nom(rtm):"";tRtm.style.display=rtm?"":"none";fit(tRtm,13,9);}
+ const a0=esMan?new Date(man):new Date(now);if(esMan)a0.setHours(12,0);const act=AVISOS.filter(a=>avisoActivo(a,a0)&&!/confiden/i.test((a[4]||"")+(a[5]||""))).map(a=>/cumple/i.test(a[5]||"")?limpiaCumple(a[4]):a[4]);
  {const hoy=ahora(),sf=SUFRAGIO(hoy);if(sf)act.unshift(SUF_EMO(hoy)+" Sufragios de hoy: "+sf);}
- VISITANTES.filter(v=>v[0]<=ymd(man)&&ymd(man)<=(v[4]||v[0])&&!/confiden/i.test(v[1]||"")).forEach(v=>act.push(`Visita: ${v[1]}${v[4]&&v[4]!==v[0]&&ymd(man)===v[4]?" (se va ese día)":""}`));
- const md=man.getTime();CUMPLES.forEach(c=>{const [mo,d]=c[0].split("-").map(Number);const t=new Date(man.getFullYear(),mo-1,d,12);const dd=(t-md)/864e5;const nombre=limpiaCumple(c[1]);if(nombre&&dd>=-1&&dd<=3&&!act.some(x=>x.includes(nombre)))act.push(`🎂 ${nombre} · ${d} ${MESES[mo-1].slice(0,3)}`);});
+ VISITANTES.filter(v=>v[0]<=ymd(dv)&&ymd(dv)<=(v[4]||v[0])&&!/confiden/i.test(v[1]||"")).forEach(v=>act.push(`Visita: ${v[1]}${v[4]&&v[4]!==v[0]&&ymd(dv)===v[4]?" (se va ese día)":""}`));
+ const md=dv.getTime();CUMPLES.forEach(c=>{const [mo,d]=c[0].split("-").map(Number);const t=new Date(dv.getFullYear(),mo-1,d,12);const dd=(t-md)/864e5;const nombre=limpiaCumple(c[1]);if(nombre&&dd>=-1&&dd<=3&&!act.some(x=>x.includes(nombre)))act.push(`🎂 ${nombre} · ${d} ${MESES[mo-1].slice(0,3)}`);});
  listaAvisos.innerHTML=`<b>Avisos</b>`+(act.length?act.map(a=>esc(nomIni(a))).join(" · "):"Sin avisos");
  listaAvisos.style.display=act.length?"":"none";}
 const SUF_RX=/\s*(Inicia el 1er novenario por los fieles de la Obra fallecidos|\d°\s*día del (1er|2°) Novenario|2° novenario por los fieles de la Obra fallecidos\.?)/gi;
@@ -890,7 +896,7 @@ function SUFRAGIO(d){if(d.getMonth()!==10)return "";const n=d.getDate(),C="Todos
  if(L[n])return L[n];if(n>=5&&n<=13)return C+" ("+(n-4)+"/9)";if(n>=14&&n<=22)return C+" ("+(n-13)+"/9)";return "";}
 const WMO=c=>c===0?"☀️":c<=2?"🌤️":c===3?"☁️":c<=48?"🌫️":c<=67?"🌧️":c<=77?"🌨️":c<=82?"🌦️":"⛈️";
 async function clima(){try{const r=await fetch("https://api.open-meteo.com/v1/forecast?latitude=20.67&longitude=-103.35&daily=weather_code,temperature_2m_min,temperature_2m_max,precipitation_probability_max&timezone=America%2FMexico_City&forecast_days=3");
- const d=(await r.json()).daily;const n=ahora(),m=new Date(n);m.setDate(n.getDate()+1);const i=Math.max(0,d.time.indexOf(ymd(m)));
+ const d=(await r.json()).daily;const i=Math.max(0,d.time.indexOf(ymd(diaVista())));
  wT.textContent=WMO(d.weather_code[i])+` ${Math.round(d.temperature_2m_min[i])}/${Math.round(d.temperature_2m_max[i])}°`;wLl.textContent=`${d.precipitation_probability_max[i]}% lluvia`;}catch(e){console.log(e)}}
 
 /* ---- Datos en vivo desde la hoja "Pantalla Naciones Unidas". Si una pestaña falla, se queda su respaldo embebido. */
@@ -903,23 +909,37 @@ const F8C=d=>{d=(d||"").trim();const m=d.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);i
  const k=d.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);if(k)return k[3]+"-"+k[1].padStart(2,"0")+"-"+k[2].padStart(2,"0");return d;};
 const HM=h=>(h||"").replace(/^0(\d):/,"$1:").replace(/:00$/,":00");
 const MES3={ene:1,feb:2,mar:3,abr:4,may:5,jun:6,jul:7,ago:8,sep:9,oct:10,nov:11,dic:12};
-async function tabCsv(n){const r=await fetch(`https://docs.google.com/spreadsheets/d/${SHEET_ID_C}/gviz/tq?tqx=out:csv&headers=1&sheet=${encodeURIComponent(n)}&t=${Date.now()}`,{cache:"no-store"});
+async function tabCsv(n){const r=await fetch(`https://docs.google.com/spreadsheets/d/${SHEET_ID_C}/gviz/tq?tqx=out:csv&headers=1&sheet=${encodeURIComponent(n)}&t=${Date.now()}`,{cache:"no-store",credentials:"omit",mode:"cors"});
  if(!r.ok)throw new Error(n+" "+r.status);const t=await r.text();if(/^\s*</.test(t))throw new Error(n+" no CSV");return csvC(t).slice(1).map(row=>row.map(x=>(x||"").trim()));}
 const VIVO={
  Misa:r=>{const o={};r.forEach(x=>{const f=F8C(x[0]);if(!/^\d{4}-\d{2}-\d{2}$/.test(f))return;const no=/^no/i.test(x[1]||"");let h=x[2]||"";
-  const nu=h.match(/NU\s*([\d:]+\s*-\s*[\d:]+)/i);const bo=/\(bosque\)/i.test(x[1]||"")||(/^\s*bosque/i.test(h)&&!nu);
+  const nu=h.match(/NU\s*([\d:]+\s*-\s*[\d:]+)/i);const boH=h.match(/Bosque\s*([\d:]+\s*-\s*[\d:]+)/i);const bo=/\(bosque\)/i.test(x[1]||"")||(/^\s*bosque/i.test(h)&&!nu);
   h=nu?nu[1]:h.replace(/bosque/i,"").trim();
   const d=x[3]||"";const pn=d.match(/NU\s+([A-Z]{2,4})/),pb=d.match(/Bosque\s+([A-Z]{2,4})/);const ini=bo?(pb?pb[1]:(d.match(/[A-Z]{3}/)||[""])[0]):(pn?pn[1]:(/^\s*bosque/i.test(d)?"":(d.match(/[A-Z]{3}/)||[""])[0]));
-  o[f]=[no?"No":"Sí",h.replace(/\s*-\s*/,"–"),bo?"Bosque":"Mirreyes","",x[4]||"",(x[5]||"").trim(),(x[6]||"").trim(),ini,(x[7]||"").trim()];});if(Object.keys(o).length)MISA=o;},
- Turnos:r=>{const o={};r.forEach(x=>{const f=F8C(x[0]);if(/^\d{4}-\d{2}-\d{2}$/.test(f)&&x[2]&&(!x[1]||/turno/i.test(x[1])))o[f]=x[2];});if(Object.keys(o).length)TURNOS=o;},
+  o[f]=[no?"No":"Sí",h.replace(/\s*-\s*/,"–"),bo?"Bosque":"Mirreyes",(!bo&&boH)?boH[1].replace(/\s*-\s*/,"–"):"",x[4]||"",(x[5]||"").trim(),(x[6]||"").trim(),ini,(x[7]||"").trim(),(!bo&&pb)?pb[1]:""];});if(Object.keys(o).length)Object.assign(MISA,o);},
+ Turnos:r=>{const o={};r.forEach(x=>{const f=F8C(x[0]);if(/^\d{4}-\d{2}-\d{2}$/.test(f)&&x[2]&&(!x[1]||/turno/i.test(x[1])))o[f]=x[2];});if(Object.keys(o).length)Object.assign(TURNOS,o);},
  Comidas:r=>{const o={};r.forEach(x=>{const f=F8C(x[0]);if(!/^\d{4}-\d{2}-\d{2}$/.test(f))return;const n=v=>v===""||isNaN(+v)?undefined:+v;const nota=x[4]||"";const md=nota.match(/desayuno[^:]*:\s*(\d+)/i);const tp=nota.match(/\(([^)]*t[aá]per[^)]*)\)/i);
   const e={desayuno:n(x[1])??(md?+md[1]:undefined),comida:n(x[2]),cena:n(x[3])};if(tp)e.desayunoNota=tp[1].trim();o[f]=e;});if(Object.keys(o).length)COMIDAS=Object.assign({},COMIDAS,o);},
+ Epacta:r=>{const o={};r.forEach(x=>{const f=F8C(x[0]);if(!/^\d{4}-\d{2}-\d{2}$/.test(f)||!x[1])return;const n=x[4]||"";const fa=(n.match(/Fiesta [A-D]\b/)||[""])[0];
+  const rk=/sin c[oó]digo/i.test(x[3]||"")?"":(x[3]||"");o[f]=[x[1],x[2]||"",rk,fa,n.replace(/\s*Fiesta [A-D]\b/,"").replace(/\s*\(nacional\)/i,"").replace(/\(sin c[oó]digo[^)]*\)/gi,"").trim(),/\(nacional\)/i.test(n),/\bVela\b/.test(n)];});if(Object.keys(o).length)Object.assign(EPACTA,o);},
  Visitantes:r=>{const o=r.filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(F8C(x[0]))&&x[1]&&!/confiden/i.test(x[1]+(x[3]||""))).map(x=>[F8C(x[0]),limpiaCumple(x[1])||x[1],x[2]||"","",F8C(x[4]||"")]);if(o.length)VISITANTES=o;},
  Avisos:r=>{const o=r.filter(x=>x[4]&&!/ver Comidas/i.test(x[4])&&!/confiden/i.test((x[4]||"")+(x[5]||""))).map(x=>[F8C(x[0]),HM(x[1]),F8C(x[2]),HM(x[3]),x[4],x[5]||"",x[6]||"",x[7]||"Normal"]);if(o.length)AVISOS=o;},
  "Cumpleaños":r=>{const o=[];r.forEach(x=>{const m=(x[0]||"").toLowerCase().match(/^(\d{1,2})-([a-z]{3})/);const nombre=limpiaCumple(x[1]||"");if(m&&nombre&&MES3[m[2]]&&!/confiden/i.test(x[1]||""))o.push([String(MES3[m[2]]).padStart(2,"0")+"-"+m[1].padStart(2,"0"),nombre]);});if(o.length)CUMPLES=o;}
 };
-async function datosVivo(){let ok=false;await Promise.all(Object.keys(VIVO).map(async n=>{try{VIVO[n](await tabCsv(n));ok=true;}catch(e){console.log(n+" respaldo:",e);}}));if(ok)render();}
-render();clima();datosVivo();setInterval(()=>{datosVivo();clima()},30*60*1000);
+let ultimoOk=null;
+async function datosVivo(reintento){const tabs=Object.keys(VIVO);let bien=0;await Promise.all(tabs.map(async n=>{try{VIVO[n](await tabCsv(n));bien++;}catch(e){console.log(n+" respaldo:",e);}}));
+ if(bien)ultimoOk=new Date();
+ const hm=ultimoOk?ultimoOk.getHours()+":"+String(ultimoOk.getMinutes()).padStart(2,"0"):"";
+ est.textContent=bien===tabs.length?"✓ "+hm:(bien?"⚠ parcial "+hm:"⚠ sin conexión");
+ est.title=bien===tabs.length?"Datos de la hoja actualizados":"Algunos datos son de respaldo y pueden estar viejos";
+ if(bien)render();
+ if(bien<tabs.length&&!reintento)setTimeout(()=>datosVivo(true),15000);}
+function refrescar(){render();datosVivo();clima();}
+render();clima();datosVivo();
+setInterval(render,60*1000);setInterval(()=>{datosVivo();clima()},10*60*1000);
+// Safari/iPhone congela la página en segundo plano: al volver, recargar datos y hora
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")refrescar();});
+window.addEventListener("pageshow",e=>{if(e.persisted)refrescar();});
 </script><div style="display:flex;gap:8px;flex:none"><a href="https://docs.google.com/forms/d/e/1FAIpQLSedxR44Wd56mPucRAxS_XTjJzlL_smq_gELbzzUXZ0eMFgxzw/viewform" target="_blank" rel="noopener" style="display:block;flex:1;padding:12px 6px;border-radius:14px;background:#1565c0;color:#fff;font-size:16px;font-weight:700;text-align:center;text-decoration:none">📝 Envía tu incidencia</a><button id="btnCta" style="flex:1;padding:12px 6px;border:0;border-radius:14px;background:#a8741a;color:#fff;font-size:16px;font-weight:700;font-family:inherit">💳 Cuentas</button></div><div id="cta" style="display:none;position:fixed;inset:0;background:#e9edf2;padding:10px;flex-direction:column;gap:8px;z-index:9;overflow:auto"><style>#cta .t{flex:none}</style>
 <div class="t top" style="font-size:19px">Cuentas para transferencias</div>
 <div class="t" style="padding:8px 12px"><div style="font-size:22px;font-weight:800;color:#1d2733">Pensión a la AO</div>

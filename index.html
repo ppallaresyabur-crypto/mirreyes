@@ -101,7 +101,7 @@ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.write
    and epacta (/workspace/mirreyes/misas-22oct-en-adelante.txt).
    Later: replace with live CSV via cargarTab() (sheet must be published / shared by link). */
 const SHEET_ID="1M5JRw0oF-7KKrirtElFJocPyhwfvTJoriLYul5BGSD0";
-async function cargarTab(tab){const r=await fetch(`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(tab)}`);return (await r.text()).trim().split("\n").map(l=>l.split('","').map(c=>c.replace(/^"|"$/g,"")));}
+async function cargarTab(tab){const r=await fetch(`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(tab)}`,{credentials:"omit",mode:"cors"});return (await r.text()).trim().split("\n").map(l=>l.split('","').map(c=>c.replace(/^"|"$/g,"")));}
 // MISA: fecha -> [hay, hora, oratorio (Mirreyes/Bosque), -, nota]
 // EPACTA: fecha -> [celebración, color, rango, fiesta de casa, notas]
 let MISA={
@@ -895,7 +895,7 @@ let EPACTA={
 
 const COLORES={blanco:"#f4efe6",verde:"#43a047",rojo:"#d64541",morado:"#8e5bb5",rosa:"#e58fb2",azul:"#4a7fd0"};
 let TURNOS={"2026-10-21":"Cheve","2026-10-22":"Pedro","2026-10-23":"P. Bernardo","2026-10-24":"Tito","2026-10-25":"Arthur","2026-10-26":"Migue","2026-10-27":"P. Vicente","2026-10-28":"George","2026-10-29":"P. Quico","2026-10-30":"Guy","2026-10-31":"Pedro","2026-11-01":"P. Bernardo","2026-11-02":"Tito","2026-11-03":"Arthur","2026-11-04":"Migue"};
-const NOMBRE=n=>n==="Wicho"?"ウィチョ":n;
+const NOMBRE=n=>n;
 const RTM_CHARLA={1:"Arthur",2:"Guy",3:"Cheve",4:"Tito",5:"Lalo",6:"César",7:"Güicho",8:"Arthur",9:"Guy",10:"Lalo",11:"Tito",12:"Tito"};
 function segundoDomingo(y,m0){const d=new Date(y,m0,1);return 1+((7-d.getDay())%7)+7;}
 function charlaRtm(now){const y=now.getFullYear(),m0=now.getMonth();const start=new Date(y,m0,1,0,0,0,0);const end=new Date(y,m0,segundoDomingo(y,m0),11,30,0,0);return(now>=start&&now<=end)?RTM_CHARLA[m0+1]:null;}
@@ -946,7 +946,7 @@ function render(){const now=ahora(),man=new Date(now);man.setDate(now.getDate()+
  const mm=MISA[ymd(mD)],B=misaBox;
  if(!mm){B.className="t mi na";mHay.textContent="Misa: por confirmar";mDet.textContent="";}
  else if(mm[0]==="No"){B.className="t mi no";mHay.textContent="✕ No hay Misa";mDet.innerHTML="";}
- else{B.className="t mi si";mHay.textContent="✓ Sí hay Misa";mDet.textContent=mm[2]||"";}
+ else{B.className="t mi si";mHay.textContent="✓ Sí hay Misa";mDet.textContent=(mm[1]?mm[1]+" · ":"")+(mm[2]||"");}
  const bn=mm&&mm[5];if(bn){const b=bn.match(/^(bosque)\s+(.*)$/i);let t=(b?b[2]:bn).trim();
   if(/^[\d:]+(\s*[-–]\s*[\d:]+)?$/.test(t))t="Bendición "+t.replace(/\s*[-–].*/,"");
   mBen.textContent="✦ "+t+(b?" · Bosque":"")+(SAC[mm[8]]?" · "+SAC[mm[8]]:"");mBen.className="bn on";}else{mBen.className="bn";mBen.textContent="";}
@@ -956,6 +956,7 @@ function render(){const now=ahora(),man=new Date(now);man.setDate(now.getDate()+
  if(na&&!epn.includes(na.toLowerCase())){mNota.textContent=na;mNota.className="na on";}else{mNota.className="na";mNota.textContent="";}
  if(bn&&mm[0]==="No")mDet.textContent="";
  const sc=mm&&mm[0]!=="No"&&SAC[mm[7]];mSac.textContent=sc||"";mSac.style.display=sc?"":"none";
+ if(mm&&mm[3]&&mm[0]!=="No"){const bs="Bosque "+mm[3]+(SAC[mm[9]]?" · "+SAC[mm[9]]:"");if(mSac.textContent)mSac.textContent+="  ·  "+bs;else{mSac.textContent=bs;mSac.style.display="";}}
  const epm=EPACTA[ymd(mD)]||[],ex=[];
  if(epm[3]==="Fiesta A")ex.push(bn?"Aperitivo 14:10 · Comida 14:30":"Bendición 13:50 · Aperitivo 14:10 · Comida 14:30");
  if(epm[6])ex.push("Vela 21:00");
@@ -974,7 +975,7 @@ function render(){const now=ahora(),man=new Date(now);man.setDate(now.getDate()+
  else{dsH.textContent="Desayuno mañana";const c=(COMIDAS[ymd(man)]||{}).desayuno;dsN.textContent=c??"—";ds.className="t ds"+(m>=mins("20:00")?" on":"");}
  const verDs=fin||(m>=mins("20:00")&&m<mins("20:50"));ds.style.display=verDs?"":"none";qrBox.style.display=verDs?"none":"";
  // Tira de horario + próximo cumpleaños
- const sab=now.getDay()===6,dom=now.getDay()===0;
+ const sab=mD.getDay()===6,dom=mD.getDay()===0;
  let F=HORARIO&&HORARIO[dom?"d":sab?"s":"lv"];if(F&&F.length)F=F.map(x=>[x[0],x[1]]);else F=dom?[["Meditación","8:30"],["Misa","9:00"],["Desayuno","9:45"]]:sab?[["Oración","7:30"],["Misa","8:00"],["Desayuno","8:45"]]:[["Oración","7:15"],["Misa","7:45"],["Desayuno","8:30"]];
  if(!(HORARIO&&HORARIO[dom?"d":sab?"s":"lv"]&&HORARIO[dom?"d":sab?"s":"lv"].length))F.push(["Comida","14:30"],...(dom?[["Círculo","19:30"],["Confesiones","20:00"]]:[]),["Cena","20:20"]);
  {const seg=d=>{const x=new Date(d);return x.getDay()===0&&x.getDate()>=8&&x.getDate()<=14;};const ma=new Date(now);ma.setDate(now.getDate()+1);
@@ -1013,7 +1014,7 @@ function csv(t){const R=[];let row=[],c="",q=false;for(let i=0;i<t.length;i++){c
  if(q){if(ch=='"'){if(t[i+1]=='"'){c+='"';i++;}else q=false;}else c+=ch;}
  else if(ch=='"')q=true;else if(ch==","){row.push(c);c="";}else if(ch=="\n"){row.push(c);R.push(row);row=[];c="";}else if(ch!="\r")c+=ch;}
  if(c||row.length){row.push(c);R.push(row);}return R;}
-async function tab(n){const r=await fetch(`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&headers=1&sheet=${encodeURIComponent(n)}&t=${Date.now()}`,{cache:"no-store"});
+async function tab(n){const r=await fetch(`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&headers=1&sheet=${encodeURIComponent(n)}&t=${Date.now()}`,{cache:"no-store",credentials:"omit",mode:"cors"});
  if(!r.ok)throw new Error(n+" "+r.status);const t=await r.text();if(/^\s*</.test(t))throw new Error(n+" no CSV");return csv(t).slice(1).map(r=>r.map(x=>x.trim()));}
 const F8=d=>{d=(d||"").trim();const m=d.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/)||null;if(m)return m[1]+"-"+m[2].padStart(2,"0")+"-"+m[3].padStart(2,"0");
  const k=d.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);if(k)return k[3]+"-"+k[1].padStart(2,"0")+"-"+k[2].padStart(2,"0");return d;};
@@ -1021,13 +1022,13 @@ const HM=h=>(h||"").replace(/^0(\d):/,"$1:").replace(/:00$/,":00");
 const MES3={ene:1,feb:2,mar:3,abr:4,may:5,jun:6,jul:7,ago:8,sep:9,oct:10,nov:11,dic:12};
 const T={
  Misa:r=>{const o={};r.forEach(x=>{const f=F8(x[0]);if(!f)return;const no=/^no/i.test(x[1]||"");let h=x[2]||"";
-  const nu=h.match(/NU\s*([\d:]+\s*-\s*[\d:]+)/i);const bo=/\(bosque\)/i.test(x[1]||"")||(/^\s*bosque/i.test(h)&&!nu);
+  const nu=h.match(/NU\s*([\d:]+\s*-\s*[\d:]+)/i);const boH=h.match(/Bosque\s*([\d:]+\s*-\s*[\d:]+)/i);const bo=/\(bosque\)/i.test(x[1]||"")||(/^\s*bosque/i.test(h)&&!nu);
   h=nu?nu[1]:h.replace(/bosque/i,"").trim();
   const d=x[3]||"";const pn=d.match(/NU\s+([A-Z]{2,4})/),pb=d.match(/Bosque\s+([A-Z]{2,4})/);const ini=bo?(pb?pb[1]:(d.match(/[A-Z]{3}/)||[""])[0]):(pn?pn[1]:(/^\s*bosque/i.test(d)?"":(d.match(/[A-Z]{3}/)||[""])[0]));
-  o[f]=[no?"No":"Sí",h.replace(/\s*-\s*/,"–"),bo?"Bosque":"Mirreyes","",x[4]||"",(x[5]||"").trim(),(x[6]||"").trim(),ini,(x[7]||"").trim()];});if(Object.keys(o).length)MISA=o;},
+  o[f]=[no?"No":"Sí",h.replace(/\s*-\s*/,"–"),bo?"Bosque":"Mirreyes",(!bo&&boH)?boH[1].replace(/\s*-\s*/,"–"):"",x[4]||"",(x[5]||"").trim(),(x[6]||"").trim(),ini,(x[7]||"").trim(),(!bo&&pb)?pb[1]:""];});if(Object.keys(o).length)Object.assign(MISA,o);},
  Epacta:r=>{const o={};r.forEach(x=>{const f=F8(x[0]);if(!f||!x[1])return;const n=x[4]||"";const fa=(n.match(/Fiesta [A-D]\b/)||[""])[0];
-  const rk=/sin c[oó]digo/i.test(x[3]||"")?"":(x[3]||"");o[f]=[x[1],x[2]||"",rk,fa,n.replace(/\s*Fiesta [A-D]\b/,"").replace(/\s*\(nacional\)/i,"").replace(/\(sin c[oó]digo[^)]*\)/gi,"").trim(),/\(nacional\)/i.test(n),/\bVela\b/.test(n)];});if(Object.keys(o).length)EPACTA=o;},
- Turnos:r=>{const o={};r.forEach(x=>{const f=F8(x[0]);if(/^\d{4}-/.test(f)&&x[2]&&(!x[1]||/turno/i.test(x[1])))o[f]=x[2];});if(Object.keys(o).length)TURNOS=o;},
+  const rk=/sin c[oó]digo/i.test(x[3]||"")?"":(x[3]||"");o[f]=[x[1],x[2]||"",rk,fa,n.replace(/\s*Fiesta [A-D]\b/,"").replace(/\s*\(nacional\)/i,"").replace(/\(sin c[oó]digo[^)]*\)/gi,"").trim(),/\(nacional\)/i.test(n),/\bVela\b/.test(n)];});if(Object.keys(o).length)Object.assign(EPACTA,o);},
+ Turnos:r=>{const o={};r.forEach(x=>{const f=F8(x[0]);if(/^\d{4}-/.test(f)&&x[2]&&(!x[1]||/turno/i.test(x[1])))o[f]=x[2];});if(Object.keys(o).length)Object.assign(TURNOS,o);},
  Comidas:r=>{const o={};r.forEach(x=>{const f=F8(x[0]);if(!/^\d{4}-/.test(f))return;const n=v=>v===""||isNaN(+v)?undefined:+v;o[f]={desayuno:n(x[1]),comida:n(x[2]),cena:n(x[3])};});COMIDAS=o;},
  Visitantes:r=>{VISITANTES=r.filter(x=>/^\d{4}-/.test(F8(x[0]))&&x[1]).map(x=>[F8(x[0]),x[1],x[2]||"","",F8(x[4]||"")]);},
  Avisos:r=>{AVISOS=r.filter(x=>x[4]&&!/ver Comidas/i.test(x[4])).map(x=>[F8(x[0]),HM(x[1]),F8(x[2]),HM(x[3]),x[4],x[5]||"",x[6]||"",x[7]||"Normal"]);},

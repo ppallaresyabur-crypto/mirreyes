@@ -126,6 +126,7 @@ async function metrics(page) {
         fecha: box("fecha"), misa: box("mHay"), ep: box("mEp"), turno: box("tHoy"), man: box("tMan"), des: box("cD"), avisos: box("listaAvisos"),
         btn: document.querySelector('a[href*="forms"]')?.innerText || "",
         cuentas: document.getElementById("btnCta")?.innerText || "",
+        est: document.getElementById("est")?.innerText || "",
       };
     })()`,
     returnByValue: true,
@@ -152,8 +153,8 @@ const failures = [];
 function check(name, fn) { return fn().then(() => console.log("ok", name), (e) => { console.error("FAIL", name, e.message); failures.push(name + ": " + e.message); }); }
 
 try {
-  await check("hoy 30 nov / mañana 1 dic en vivo", async () => {
-    const page = await openPage(browser, `http://127.0.0.1:${port}/iphone.html`);
+  await check("30 nov 21:00 muestra mañana 1 dic en vivo", async () => {
+    const page = await openPage(browser, `http://127.0.0.1:${port}/iphone.html?fecha=2026-11-30&hora=21:00`);
     const text = await pollText(page, (t) => /7:45/.test(t) && /P\.\s*Bernardo/.test(t) && /Tito/.test(t));
     const m = await metrics(page);
     await shot(page, "/tmp/iphone-vivo-30nov.png");
@@ -161,11 +162,12 @@ try {
     console.log("--- metricas ---", JSON.stringify(m));
     const p = problems(page);
     console.log("--- problemas ---", JSON.stringify(p));
-    assert(/1 dic/.test(m.fecha.text), "la fecha debe ser mañana 1 dic, fue: " + m.fecha.text);
+    assert(/Mañana/.test(m.fecha.text) && /1 dic/.test(m.fecha.text), "desde las 20:00 la fecha debe ser mañana 1 dic, fue: " + m.fecha.text);
     assert(/7:45/.test(m.misa.text), "la misa del 1 dic debe decir 7:45, fue: " + m.misa.text);
     assert(!/por confirmar/.test(m.misa.text), "la misa no debe quedarse en por confirmar");
-    assert(m.turno.text.trim() === "P. Bernardo", "turno de hoy debe ser P. Bernardo, fue: " + m.turno.text);
-    assert(/Mañana:\s*Tito/.test(m.man.text), "mañana debe ser Tito, fue: " + m.man.text);
+    assert(m.turno.text.trim() === "Tito", "el turno grande es el del día que se muestra (1 dic), fue: " + m.turno.text);
+    assert(/Hoy:\s*P\.\s*Bernardo/.test(m.man.text), "debajo debe quedar el turno de hoy 30 nov, fue: " + m.man.text);
+    assert(/^✓ \d{1,2}:\d{2}$/.test((m.est || "").trim()), "con la hoja en vivo el chip debe ser ✓ hh:mm, fue: " + m.est);
     assert(!/\bJHV\b/.test(text), "no deben verse las iniciales JHV");
     assert(m.doc.sw <= m.doc.cw + 1, `desborde horizontal ${m.doc.sw} > ${m.doc.cw}`);
     assert(m.body.sw <= m.body.cw + 1, `desborde del body ${m.body.sw} > ${m.body.cw}`);
@@ -203,6 +205,40 @@ try {
     const text = await pollText(page, (t) => /Sufragios de hoy/.test(t) && /7:45/.test(t));
     console.log("--- sufragio 2 nov ---\n" + text);
     assert(/Sufragios de hoy: Todos los difuntos/.test(text), "el 2 nov debe mostrar el sufragio del día, fue: " + text);
+  });
+
+  await check("a las 08:00 muestra Hoy", async () => {
+    const page = await openPage(browser, `http://127.0.0.1:${port}/iphone.html?fecha=2026-11-30&hora=08:00`);
+    const text = await pollText(page, (t) => /7:45/.test(t) && /P\.\s*Bernardo/.test(t) && /Tito/.test(t));
+    const m = await metrics(page);
+    console.log("--- hoy 08:00 ---\n" + text);
+    assert(/^Hoy\b/.test(m.fecha.text), "antes de las 20:00 debe decir Hoy, fue: " + m.fecha.text);
+    assert(/30 nov/.test(m.fecha.text), "debe mostrar el 30 nov, fue: " + m.fecha.text);
+    assert(m.turno.text.trim() === "P. Bernardo", "el turno grande es el día mostrado (hoy), fue: " + m.turno.text);
+    assert(/Mañana:\s*Tito/.test(m.man.text), "debajo debe decir Mañana: Tito, fue: " + m.man.text);
+  });
+
+  await check("misa compuesta del 6 dic muestra NU y Bosque", async () => {
+    const page = await openPage(browser, `http://127.0.0.1:${port}/iphone.html?fecha=2026-12-06&hora=08:00`);
+    const text = await pollText(page, (t) => /Bosque/.test(t) && /8:30/.test(t) && /Josefo/.test(t));
+    const m = await metrics(page);
+    console.log("--- misa 6 dic ---\n" + text);
+    assert(/Hoy/.test(m.fecha.text) && /6 dic/.test(m.fecha.text), "debe verse Hoy 6 dic, fue: " + m.fecha.text);
+    assert(/8:30/.test(m.misa.text) && /Mirreyes/.test(m.misa.text), "debe verse el horario de NU, fue: " + m.misa.text);
+    assert(/Bosque\s*9:00/.test(m.misa.text), "debe verse la línea de Bosque, fue: " + m.misa.text);
+    assert(/P\.\s*Josefo/.test(m.misa.text), "el celebrante de Bosque debe ser P. Josefo, fue: " + m.misa.text);
+    assert(m.misa.sw <= m.misa.cw + 1, `la línea de misa se corta ${m.misa.sw} > ${m.misa.cw}`);
+  });
+
+  await check("chip sin conexión cuando falla la hoja", async () => {
+    const page = await openPage(browser, "about:blank");
+    await page.send("Network.setBlockedURLs", { urls: ["*docs.google.com/*", "*open-meteo.com/*"] });
+    await page.send("Page.navigate", { url: `http://127.0.0.1:${port}/iphone.html?fecha=2026-11-30&hora=21:00` });
+    const text = await pollText(page, (t) => /sin conexión/.test(t), 8000);
+    const est = (await page.send("Runtime.evaluate", { expression: "document.getElementById('est')?.innerText || ''", returnByValue: true })).result.value || "";
+    console.log("--- sin conexión ---\n" + text);
+    assert(/sin conexión/.test(est), "el chip debe decir sin conexión, fue: " + est);
+    assert(!/^✓/.test(est.trim()), "sin red no debe marcarse como actualizado, fue: " + est);
   });
 
   await check("sin red se queda el respaldo embebido", async () => {
