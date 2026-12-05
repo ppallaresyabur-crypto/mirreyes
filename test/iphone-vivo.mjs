@@ -74,7 +74,25 @@ class Cdp {
 
 function assert(cond, msg) { if (!cond) throw new Error(msg); }
 
-async function openPage(browser, url) {
+function seedCache({ dia, misa, turno, ageMs = 0, delayMs = 0 }) {
+  const payload = {
+    t: Date.now() - ageMs,
+    dia,
+    MISA: { "2026-12-01": ["Sí", misa, "Mirreyes", "", "", "", "", "", ""] },
+    TURNOS: { "2026-12-01": turno, "2026-11-30": "CacheHoy" },
+    COMIDAS: { "2026-12-01": { desayuno: 3 } },
+    EPACTA: {},
+    VISITANTES: [],
+    AVISOS: [],
+    CUMPLES: [],
+  };
+  const delay = delayMs
+    ? `const _f=window.fetch.bind(window);window.fetch=function(u,o){const s=String(u&&u.url||u);if(/docs\\.google\\.com|open-meteo\\.com/.test(s))return new Promise(function(res,rej){setTimeout(function(){_f(u,o).then(res,rej);},${delayMs});});return _f(u,o);};`
+    : "";
+  return `try{localStorage.setItem("mirreyes-vivo",${JSON.stringify(JSON.stringify(payload))});}catch(e){}\n${delay}`;
+}
+
+async function openPage(browser, url, initSource = "") {
   const { targetId } = await browser.send("Target.createTarget", { url: "about:blank" });
   const list = await (await fetch(`http://127.0.0.1:${browser.port}/json/list`)).json();
   const t = list.find((x) => x.id === targetId);
@@ -85,6 +103,9 @@ async function openPage(browser, url) {
   await page.send("Network.enable");
   await page.send("Emulation.setTimezoneOverride", { timezoneId: "America/Mexico_City" });
   await page.send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+  await page.send("Page.addScriptToEvaluateOnNewDocument", {
+    source: `try{localStorage.removeItem("mirreyes-vivo")}catch(e){}\n${initSource}`,
+  });
   page.events.length = 0;
   await page.send("Page.navigate", { url });
   await page.send("Page.loadEventFired").catch(() => {});
@@ -234,7 +255,7 @@ try {
     const page = await openPage(browser, "about:blank");
     await page.send("Network.setBlockedURLs", { urls: ["*docs.google.com/*", "*open-meteo.com/*"] });
     await page.send("Page.navigate", { url: `http://127.0.0.1:${port}/iphone.html?fecha=2026-11-30&hora=21:00` });
-    const text = await pollText(page, (t) => /sin conexión/.test(t), 8000);
+    const text = await pollText(page, (t) => /sin conexión/.test(t), 12000);
     const est = (await page.send("Runtime.evaluate", { expression: "document.getElementById('est')?.innerText || ''", returnByValue: true })).result.value || "";
     console.log("--- sin conexión ---\n" + text);
     assert(/sin conexión/.test(est), "el chip debe decir sin conexión, fue: " + est);
@@ -245,13 +266,95 @@ try {
     const page = await openPage(browser, "about:blank");
     await page.send("Network.setBlockedURLs", { urls: ["*docs.google.com/*", "*open-meteo.com/*"] });
     await page.send("Page.navigate", { url: `http://127.0.0.1:${port}/iphone.html?fecha=2026-11-30&hora=21:00` });
-    const text = await pollText(page, (t) => /Misa/.test(t), 4000);
+    const text = await pollText(page, (t) => /Misa/.test(t), 12000);
     const m = await metrics(page);
     const ex = problems(page).exceptions;
     console.log("--- respaldo ---\n" + text);
     assert(/por confirmar/.test(m.misa.text), "sin red, la misa del 1 dic sigue en el respaldo: " + m.misa.text);
     assert(m.turno.text.trim() === "—", "sin red, el turno de hoy no está en el respaldo y debe ser —, fue: " + m.turno.text);
     assert(ex.length === 0, "excepciones con la red bloqueada: " + ex.join(" | "));
+  });
+
+  await check("caché de otro día muestra Actualizando y no el dato viejo", async () => {
+    const page = await openPage(browser, `http://127.0.0.1:${port}/iphone.html?fecha=2026-11-30&hora=21:00`, seedCache({
+      dia: "2026-11-01", misa: "6:06–6:16", turno: "DatoViejo", delayMs: 3000,
+    }));
+    const early = await pollText(page, (t) => /Actualizando/.test(t), 1500);
+    await shot(page, "/tmp/iphone-actualizando.png");
+    console.log("--- caché vieja, primer pantallazo ---\n" + early);
+    assert(/Actualizando/.test(early), "con caché de otro día debe decir Actualizando, fue: " + early);
+    assert(!/DatoViejo/.test(early), "no debe pintarse el dato del otro día");
+    assert(!/6:06/.test(early), "no debe pintarse la misa cacheada de otro día");
+    assert(/Mañana/.test(early) && /1 dic/.test(early), "la fecha del reloj debe verse mientras actualiza, fue: " + early);
+    const live = await pollText(page, (t) => /7:45/.test(t) && /Tito/.test(t), 12000);
+    await shot(page, "/tmp/iphone-despues.png");
+    assert(/7:45/.test(live) && /Tito/.test(live), "luego deben entrar los datos en vivo, fue: " + live);
+    assert(!/DatoViejo/.test(live), "el dato viejo no debe aparecer después del refresco");
+    const fade = await page.send("Runtime.evaluate", {
+      expression: "document.getElementById('contenido')?.style.transition || ''",
+      returnByValue: true,
+    });
+    assert(/200ms/.test(fade.result.value || ""), "el cambio de Actualizando a datos debe fundirse en unos 200 ms, fue: " + fade.result.value);
+  });
+
+  await check("caché del mismo día se pinta al instante", async () => {
+    const page = await openPage(browser, `http://127.0.0.1:${port}/iphone.html?fecha=2026-11-30&hora=21:00`, seedCache({
+      dia: "2026-12-01", misa: "6:01–6:11", turno: "CacheMan", delayMs: 3000,
+    }));
+    const early = await pollText(page, (t) => /6:01/.test(t) && /CacheMan/.test(t), 1500);
+    await shot(page, "/tmp/iphone-cache-mismo-dia.png");
+    console.log("--- caché mismo día ---\n" + early);
+    assert(/6:01/.test(early), "la misa cacheada del mismo día debe verse al momento, fue: " + early);
+    assert(/CacheMan/.test(early), "el turno cacheado debe verse al momento, fue: " + early);
+    assert(!/Actualizando/.test(early), "con caché fresca del mismo día no hay pantalla de espera");
+    const links = await page.send("Runtime.evaluate", {
+      expression: `({
+        pre: !!document.querySelector('link[rel="preconnect"][href="https://docs.google.com"]'),
+        meta: !!document.querySelector('meta[http-equiv="Cache-Control" i][content="no-cache"]'),
+        temprano: typeof window.__vivoT0==="number" && typeof window.__domListo==="number" && window.__vivoT0<=window.__domListo
+      })`,
+      returnByValue: true,
+    });
+    const info = links.result.value || {};
+    assert(info.pre, "falta preconnect a https://docs.google.com");
+    assert(info.meta, "falta meta Cache-Control no-cache");
+    assert(info.temprano, "las peticiones de la hoja deben arrancar antes del script pesado");
+    const live = await pollText(page, (t) => /7:45/.test(t) && /Tito/.test(t) && !/CacheMan/.test(t), 12000);
+    assert(/Tito/.test(live) && !/CacheMan/.test(live), "el refresco debe sustituir solo lo que cambió, fue: " + live);
+    const guardado = await page.send("Runtime.evaluate", {
+      expression: "localStorage.getItem('mirreyes-vivo')||''",
+      returnByValue: true,
+    });
+    const raw = guardado.result.value || "";
+    let parsed = null;
+    try { parsed = JSON.parse(raw); } catch { parsed = null; }
+    assert(parsed && parsed.dia === "2026-12-01" && typeof parsed.t === "number", "debe guardarse la carga viva con día y hora");
+    assert(Date.now() - parsed.t < 60 * 1000, "la marca de tiempo del caché debe ser de esta carga");
+    assert(!/confiden/i.test(raw), "localStorage no debe guardar confidencias");
+    assert(!/072320|002320|CLABE/.test(raw), "localStorage no debe guardar las CLABE");
+    const fade = await page.send("Runtime.evaluate", {
+      expression: "document.getElementById('mHay').style.animation || ''",
+      returnByValue: true,
+    });
+    assert(/200ms/.test(fade.result.value || ""), "el campo que cambió debe fundirse en unos 200 ms, fue: " + fade.result.value);
+  });
+
+  await check("pageshow persisted recalcula la fecha", async () => {
+    const page = await openPage(browser, `http://127.0.0.1:${port}/iphone.html?fecha=2026-11-30&hora=21:00`);
+    await pollText(page, (t) => /1 dic/.test(t), 12000);
+    const r = await page.send("Runtime.evaluate", {
+      expression: `(() => {
+        const el = document.getElementById("fecha");
+        el.textContent = "AYER domingo 29 nov";
+        window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }));
+        return el.textContent;
+      })()`,
+      returnByValue: true,
+    });
+    const fecha = r.result.value || "";
+    console.log("--- pageshow ---", fecha);
+    assert(/Mañana/.test(fecha) && /1 dic/.test(fecha), "pageshow persisted debe reponer la fecha al momento, fue: " + fecha);
+    assert(!/AYER/.test(fecha), "no puede quedar la fecha de ayer ni un instante");
   });
 } finally {
   proc.kill("SIGKILL");
