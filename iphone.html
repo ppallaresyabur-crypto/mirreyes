@@ -1,4 +1,26 @@
 <!DOCTYPE html><html lang="es"><head><meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache">
+<link rel="preconnect" href="https://docs.google.com" crossorigin>
+<script>
+(function(){
+  window.__vivoT0=performance.now();
+  var ID="1M5JRw0oF-7KKrirtElFJocPyhwfvTJoriLYul5BGSD0";
+  window.__SHEET_ID=ID;
+  window.__vivoFetch={};
+  ["Misa","Turnos","Comidas","Epacta","Visitantes","Avisos","Cumpleaños"].forEach(function(n){
+    var url="https://docs.google.com/spreadsheets/d/"+ID+"/gviz/tq?tqx=out:csv&headers=1&sheet="+encodeURIComponent(n)+"&t="+Date.now();
+    var p=fetch(url,{cache:"no-store",credentials:"omit",mode:"cors"}).then(function(r){
+      if(!r.ok) throw new Error(n+" "+r.status);
+      return r.text();
+    }).then(function(t){
+      if(/^\s*</.test(t)) throw new Error(n+" no CSV");
+      return t;
+    });
+    p.catch(function(){});
+    window.__vivoFetch[n]=p;
+  });
+})();
+</script>
 <meta name="format-detection" content="telephone=no,date=no,address=no,email=no">
 <style>a[x-apple-data-detectors],a[href^="tel"]{color:inherit!important;text-decoration:none!important;font:inherit!important}</style>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -27,14 +49,33 @@ body{background:#e9edf2;color:#1d2733;font-family:-apple-system,"DejaVu Sans","N
 .w{background:linear-gradient(135deg,#4fa3e0,#7cc4f0);color:#fff}.w .h{color:#ffffffd8}
 .av{font-size:16px;background:#fff3cd;padding:8px 12px}
 .av b{font-size:11px;color:#8a5a00;text-transform:uppercase;letter-spacing:1px;margin-right:6px}
+#cargando{display:none;flex:1;align-items:center;justify-content:center;text-align:center;font-size:36px;font-weight:800;line-height:1.3;color:#1d2733;padding:28px 16px}
+#cargando.on{display:flex}
+#contenido{display:none;flex-direction:column;gap:8px;flex:1;min-width:0;width:100%}
+@keyframes suave{from{opacity:.4}to{opacity:1}}
 </style></head><body>
 <div class="t top" style="display:flex;align-items:baseline;justify-content:space-between;gap:8px"><span id="fecha"></span><span id="est" style="font-size:11px;font-weight:400;opacity:.8;white-space:nowrap"></span></div>
+<script>
+(function(){
+  var Q=new URLSearchParams(location.search),n=new Date(),f=Q.get("fecha");
+  if(f){var p=f.split("-").map(Number);n.setFullYear(p[0],p[1]-1,p[2]);}
+  var h=Q.get("hora");if(h){var hm=h.split(":").map(Number);n.setHours(hm[0],hm[1]);}
+  var es=n.getHours()*60+n.getMinutes()>=20*60,dv=new Date(n);
+  if(es)dv.setDate(n.getDate()+1);
+  var DIAS=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"],MESES=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+  var el=document.getElementById("fecha");
+  if(el)el.textContent=(es?"Mañana":"Hoy")+" "+DIAS[dv.getDay()]+" "+dv.getDate()+" "+MESES[dv.getMonth()].slice(0,3);
+})();
+</script>
+<div id="cargando" class="on">Actualizando…</div>
+<div id="contenido">
 <div class="t mi" id="misaBox"><div class="y" id="mHay"></div><div class="ep" id="mEp"></div></div>
 <div class="row"><div class="t"><div class="h">Turno</div><div class="v" id="tHoy">—</div><div class="s" id="tMan"></div><div class="s" id="tRtm" style="display:none"></div></div>
 <div class="t"><div class="h">Desayuno</div><div class="v"><span id="cD">—</span> lugares<small id="cDn"></small></div></div>
 <div class="t w"><div class="h">Clima</div><div class="v"><span id="wT">--/--°</span><small id="wLl">--% lluvia</small></div></div></div>
 <div class="t av" id="listaAvisos"></div>
 <script>
+window.__domListo=performance.now();
 let MISA={
 "2026-10-21": [
 "Sí",
@@ -861,9 +902,12 @@ function avisoActivo(a,now){const hoy=ymd(now),m=now.getHours()*60+now.getMinute
 const esc=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
 const Cap=s=>s[0].toUpperCase()+s.slice(1);
 const CORTE_MAN=20*60; // desde las 20:00 muestra mañana (recordatorio); antes, hoy
+let diaPintado=null;
 function diaVista(){const n=ahora(),x=new Date(n);if(n.getHours()*60+n.getMinutes()>=CORTE_MAN)x.setDate(n.getDate()+1);return x;}
+function pintarFecha(){const now=ahora(),esMan=now.getHours()*60+now.getMinutes()>=CORTE_MAN,dv=diaVista();
+ fecha.textContent=`${esMan?"Mañana":"Hoy"} ${DIAS[dv.getDay()]} ${dv.getDate()} ${MESES[dv.getMonth()].slice(0,3)}`;}
 function render(){const now=ahora(),man=new Date(now);man.setDate(now.getDate()+1);const esMan=now.getHours()*60+now.getMinutes()>=CORTE_MAN,dv=esMan?man:now;
- fecha.textContent=`${esMan?"Mañana":"Hoy"} ${DIAS[dv.getDay()]} ${dv.getDate()} ${MESES[dv.getMonth()].slice(0,3)}`;
+ pintarFecha();diaPintado=ymd(dv);
  const mm=MISA[ymd(dv)],B=misaBox;
  if(!mm){B.className="t mi na";mHay.textContent="Misa: por confirmar";}
  else if(mm[0]==="No"){B.className="t mi no";mHay.textContent="✕ No hay Misa";}
@@ -900,7 +944,7 @@ async function clima(){try{const r=await fetch("https://api.open-meteo.com/v1/fo
  wT.textContent=WMO(d.weather_code[i])+` ${Math.round(d.temperature_2m_min[i])}/${Math.round(d.temperature_2m_max[i])}°`;wLl.textContent=`${d.precipitation_probability_max[i]}% lluvia`;}catch(e){console.log(e)}}
 
 /* ---- Datos en vivo desde la hoja "Pantalla Naciones Unidas". Si una pestaña falla, se queda su respaldo embebido. */
-const SHEET_ID_C="1M5JRw0oF-7KKrirtElFJocPyhwfvTJoriLYul5BGSD0";
+const SHEET_ID_C=window.__SHEET_ID||"1M5JRw0oF-7KKrirtElFJocPyhwfvTJoriLYul5BGSD0";
 function csvC(t){const R=[];let row=[],c="",q=false;for(let i=0;i<t.length;i++){const ch=t[i];
  if(q){if(ch=='"'){if(t[i+1]=='"'){c+='"';i++;}else q=false;}else c+=ch;}
  else if(ch=='"')q=true;else if(ch==","){row.push(c);c="";}else if(ch=="\n"){row.push(c);R.push(row);row=[];c="";}else if(ch!="\r")c+=ch;}
@@ -909,8 +953,10 @@ const F8C=d=>{d=(d||"").trim();const m=d.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);i
  const k=d.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);if(k)return k[3]+"-"+k[1].padStart(2,"0")+"-"+k[2].padStart(2,"0");return d;};
 const HM=h=>(h||"").replace(/^0(\d):/,"$1:").replace(/:00$/,":00");
 const MES3={ene:1,feb:2,mar:3,abr:4,may:5,jun:6,jul:7,ago:8,sep:9,oct:10,nov:11,dic:12};
-async function tabCsv(n){const r=await fetch(`https://docs.google.com/spreadsheets/d/${SHEET_ID_C}/gviz/tq?tqx=out:csv&headers=1&sheet=${encodeURIComponent(n)}&t=${Date.now()}`,{cache:"no-store",credentials:"omit",mode:"cors"});
- if(!r.ok)throw new Error(n+" "+r.status);const t=await r.text();if(/^\s*</.test(t))throw new Error(n+" no CSV");return csvC(t).slice(1).map(row=>row.map(x=>(x||"").trim()));}
+async function tabCsv(n){const pre=window.__vivoFetch&&window.__vivoFetch[n];if(pre)delete window.__vivoFetch[n];
+ let text;if(pre)text=await pre;else{const r=await fetch(`https://docs.google.com/spreadsheets/d/${SHEET_ID_C}/gviz/tq?tqx=out:csv&headers=1&sheet=${encodeURIComponent(n)}&t=${Date.now()}`,{cache:"no-store",credentials:"omit",mode:"cors"});
+  if(!r.ok)throw new Error(n+" "+r.status);text=await r.text();if(/^\s*</.test(text))throw new Error(n+" no CSV");}
+ return csvC(text).slice(1).map(row=>row.map(x=>(x||"").trim()));}
 const VIVO={
  Misa:r=>{const o={};r.forEach(x=>{const f=F8C(x[0]);if(!/^\d{4}-\d{2}-\d{2}$/.test(f))return;const no=/^no/i.test(x[1]||"");let h=x[2]||"";
   const nu=h.match(/NU\s*([\d:]+\s*-\s*[\d:]+)/i);const boH=h.match(/Bosque\s*([\d:]+\s*-\s*[\d:]+)/i);const bo=/\(bosque\)/i.test(x[1]||"")||(/^\s*bosque/i.test(h)&&!nu);
@@ -926,21 +972,53 @@ const VIVO={
  Avisos:r=>{const o=r.filter(x=>x[4]&&!/ver Comidas/i.test(x[4])&&!/confiden/i.test((x[4]||"")+(x[5]||""))).map(x=>[F8C(x[0]),HM(x[1]),F8C(x[2]),HM(x[3]),x[4],x[5]||"",x[6]||"",x[7]||"Normal"]);if(o.length)AVISOS=o;},
  "Cumpleaños":r=>{const o=[];r.forEach(x=>{const m=(x[0]||"").toLowerCase().match(/^(\d{1,2})-([a-z]{3})/);const nombre=limpiaCumple(x[1]||"");if(m&&nombre&&MES3[m[2]]&&!/confiden/i.test(x[1]||""))o.push([String(MES3[m[2]]).padStart(2,"0")+"-"+m[1].padStart(2,"0"),nombre]);});if(o.length)CUMPLES=o;}
 };
-let ultimoOk=null;
+const LS_VIVO="mirreyes-vivo",MAX_CACHE=3*60*60*1000;
+const caja=document.getElementById("contenido"),avisoCarga=document.getElementById("cargando");
+function foto(o){return JSON.parse(JSON.stringify(o));}
+const BASE={MISA:foto(MISA),TURNOS:foto(TURNOS),COMIDAS:foto(COMIDAS),EPACTA:foto(EPACTA),VISITANTES:foto(VISITANTES),AVISOS:foto(AVISOS),CUMPLES:foto(CUMPLES)};
+function misaPublica(src){const o={};Object.keys(src||{}).forEach(f=>{const m=src[f]||[];o[f]=[m[0]||"",m[1]||"",m[2]||"",m[3]||"","","","",m[7]||"","",m[9]||""];});return o;}
+function leerCache(){try{const p=JSON.parse(localStorage.getItem(LS_VIVO)||"null");if(!p||typeof p!=="object"||typeof p.dia!=="string"||typeof p.t!=="number")return null;return p;}catch(e){return null;}}
+function cacheFresco(p){return !!(p&&p.dia===ymd(diaVista())&&Date.now()-p.t<MAX_CACHE&&Date.now()-p.t>-60000);}
+function aplicar(p){MISA=foto(p.MISA||{});TURNOS=foto(p.TURNOS||{});COMIDAS=foto(p.COMIDAS||{});Object.keys(EPACTA).forEach(k=>delete EPACTA[k]);Object.assign(EPACTA,foto(p.EPACTA||{}));VISITANTES=foto(p.VISITANTES||[]);AVISOS=foto(p.AVISOS||[]);CUMPLES=foto(p.CUMPLES||[]);}
+function aplicarSeguro(p){try{aplicar(p);return true;}catch(e){try{restaurarBase();}catch(e2){}return false;}}
+function restaurarBase(){aplicar(BASE);}
+function guardar(){try{const p={t:Date.now(),dia:ymd(diaVista()),MISA:misaPublica(MISA),TURNOS:foto(TURNOS),COMIDAS:foto(COMIDAS),EPACTA:foto(EPACTA),VISITANTES:foto(VISITANTES),AVISOS:foto(AVISOS),CUMPLES:foto(CUMPLES)};localStorage.setItem(LS_VIVO,JSON.stringify(p));}catch(e){}}
+function hmDe(ts){const d=new Date(ts);return d.getHours()+":"+String(d.getMinutes()).padStart(2,"0");}
+function mostrarCargando(){pintarFecha();caja.style.display="none";avisoCarga.classList.add("on");est.textContent="";}
+function mostrarContenido(fade){avisoCarga.classList.remove("on");caja.style.display="flex";caja.style.transition="none";caja.style.opacity=fade?"0":"1";}
+function fundirContenido(){void caja.offsetWidth;caja.style.transition="opacity 200ms ease";caja.style.opacity="1";}
+const CAMPOS=()=>[mHay,mEp,tHoy,tMan,tRtm,cD,cDn,wT,wLl,listaAvisos];
+function captura(){return CAMPOS().map(el=>el?el.innerHTML:"");}
+function pulso(antes){if(!antes)return;CAMPOS().forEach((el,i)=>{if(!el||antes[i]===el.innerHTML)return;el.style.animation="none";void el.offsetWidth;el.style.animation="suave 200ms ease";});}
+let yaVisible=false,tRespaldo=null,ultimoOk=null;
+function mostrarRespaldo(){tRespaldo=null;if(yaVisible)return;const p=leerCache();
+ if(p&&p.dia===ymd(diaVista())){if(!aplicarSeguro(p))restaurarBase();}else restaurarBase();
+ mostrarContenido(true);render();est.textContent="⚠ sin conexión";est.title="Algunos datos son de respaldo y pueden estar viejos";fundirContenido();yaVisible=true;}
+function armarReloj(){if(!tRespaldo)tRespaldo=setTimeout(mostrarRespaldo,8000);}
+function cancelarReloj(){if(tRespaldo){clearTimeout(tRespaldo);tRespaldo=null;}}
 async function datosVivo(reintento){const tabs=Object.keys(VIVO);let bien=0;await Promise.all(tabs.map(async n=>{try{VIVO[n](await tabCsv(n));bien++;}catch(e){console.log(n+" respaldo:",e);}}));
- if(bien)ultimoOk=new Date();
- const hm=ultimoOk?ultimoOk.getHours()+":"+String(ultimoOk.getMinutes()).padStart(2,"0"):"";
- est.textContent=bien===tabs.length?"✓ "+hm:(bien?"⚠ parcial "+hm:"⚠ sin conexión");
- est.title=bien===tabs.length?"Datos de la hoja actualizados":"Algunos datos son de respaldo y pueden estar viejos";
- if(bien)render();
+ if(bien){ultimoOk=new Date();const hm=ultimoOk.getHours()+":"+String(ultimoOk.getMinutes()).padStart(2,"0");
+  est.textContent=bien===tabs.length?"✓ "+hm:"⚠ parcial "+hm;
+  est.title=bien===tabs.length?"Datos de la hoja actualizados":"Algunos datos son de respaldo y pueden estar viejos";
+  cancelarReloj();if(bien===tabs.length)guardar();
+  if(!yaVisible){mostrarContenido(true);render();fundirContenido();yaVisible=true;}
+  else{const antes=captura();render();pulso(antes);}
+ }else if(yaVisible){est.textContent="⚠ sin conexión";est.title="Algunos datos son de respaldo y pueden estar viejos";}
  if(bien<tabs.length&&!reintento)setTimeout(()=>datosVivo(true),15000);}
-function refrescar(){render();datosVivo();clima();}
-render();clima();datosVivo();
-setInterval(render,60*1000);setInterval(()=>{datosVivo();clima()},10*60*1000);
-// Safari/iPhone congela la página en segundo plano: al volver, recargar datos y hora
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")refrescar();});
-window.addEventListener("pageshow",e=>{if(e.persisted)refrescar();});
-</script><div style="display:flex;gap:8px;flex:none"><a href="https://docs.google.com/forms/d/e/1FAIpQLSedxR44Wd56mPucRAxS_XTjJzlL_smq_gELbzzUXZ0eMFgxzw/viewform" target="_blank" rel="noopener" style="display:block;flex:1;padding:12px 6px;border-radius:14px;background:#1565c0;color:#fff;font-size:16px;font-weight:700;text-align:center;text-decoration:none">📝 Envía tu incidencia</a><button id="btnCta" style="flex:1;padding:12px 6px;border:0;border-radius:14px;background:#a8741a;color:#fff;font-size:16px;font-weight:700;font-family:inherit">💳 Cuentas</button></div><div id="cta" style="display:none;position:fixed;inset:0;background:#e9edf2;padding:10px;flex-direction:column;gap:8px;z-index:9;overflow:auto"><style>#cta .t{flex:none}</style>
+function alFrente(){pintarFecha();const hoy=ymd(diaVista()),p=leerCache(),enPantalla=yaVisible&&diaPintado===hoy,viejo=p&&!cacheFresco(p);
+ if(viejo||!enPantalla){if(cacheFresco(p)&&aplicarSeguro(p)){mostrarContenido(false);render();est.textContent="✓ "+hmDe(p.t);est.title="Datos de la hoja actualizados";yaVisible=true;cancelarReloj();}
+  else{yaVisible=false;mostrarCargando();armarReloj();}}
+ datosVivo();clima();}
+function arranque(){pintarFecha();const p=leerCache();
+ if(cacheFresco(p)&&aplicarSeguro(p)){mostrarContenido(false);render();est.textContent="✓ "+hmDe(p.t);est.title="Datos de la hoja actualizados";yaVisible=true;}
+ else{mostrarCargando();armarReloj();}
+ datosVivo();clima();}
+arranque();
+setInterval(()=>{if(yaVisible)render();else pintarFecha();},60*1000);
+setInterval(()=>{datosVivo();clima();},10*60*1000);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")alFrente();});
+window.addEventListener("pageshow",e=>{pintarFecha();if(e.persisted)alFrente();});
+</script><div style="display:flex;gap:8px;flex:none"><a href="https://docs.google.com/forms/d/e/1FAIpQLSedxR44Wd56mPucRAxS_XTjJzlL_smq_gELbzzUXZ0eMFgxzw/viewform" target="_blank" rel="noopener" style="display:block;flex:1;padding:12px 6px;border-radius:14px;background:#1565c0;color:#fff;font-size:16px;font-weight:700;text-align:center;text-decoration:none">📝 Envía tu incidencia</a><button id="btnCta" style="flex:1;padding:12px 6px;border:0;border-radius:14px;background:#a8741a;color:#fff;font-size:16px;font-weight:700;font-family:inherit">💳 Cuentas</button></div></div><div id="cta" style="display:none;position:fixed;inset:0;background:#e9edf2;padding:10px;flex-direction:column;gap:8px;z-index:9;overflow:auto"><style>#cta .t{flex:none}</style>
 <div class="t top" style="font-size:19px">Cuentas para transferencias</div>
 <div class="t" style="padding:8px 12px"><div style="font-size:22px;font-weight:800;color:#1d2733">Pensión a la AO</div>
 <div class="h" style="margin-top:2px">CLABE</div><div style="font-size:16px;font-weight:700;letter-spacing:.3px;margin:2px 0 6px">072 320 00474286351 0</div>
