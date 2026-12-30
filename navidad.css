@@ -1,0 +1,123 @@
+/* Capa festiva: no altera el layout ni captura clics. */
+#navidad{
+  position:fixed;inset:0;z-index:4;pointer-events:none;overflow:hidden;
+  contain:strict;
+}
+#navidad[hidden]{display:none!important}
+
+#navidad .nieve{position:absolute;inset:0}
+#navidad .copo{
+  position:absolute;top:-8%;color:#fff;opacity:.42;
+  text-shadow:0 0 4px #8aa0b8aa;font-size:18px;line-height:1;
+  animation:cae linear infinite;
+  will-change:transform;
+}
+#navidad .copo.s{font-size:12px;opacity:.32}
+#navidad .copo.g{font-size:24px;opacity:.5}
+
+#navidad .luces{
+  position:absolute;left:0;right:0;top:0;height:22px;
+  display:flex;justify-content:space-around;align-items:flex-start;
+  padding:2px 10px 0;
+}
+#navidad .luz{
+  width:10px;height:14px;border-radius:50% 50% 45% 45%;
+  box-shadow:0 0 8px currentColor,0 0 2px #fff8;
+  animation:titila 2.8s ease-in-out infinite;
+}
+#navidad .luz:nth-child(5n+1){color:#e53935;background:#e53935;animation-delay:0s}
+#navidad .luz:nth-child(5n+2){color:#43a047;background:#43a047;animation-delay:.4s}
+#navidad .luz:nth-child(5n+3){color:#fdd835;background:#fdd835;animation-delay:.8s}
+#navidad .luz:nth-child(5n+4){color:#1e88e5;background:#1e88e5;animation-delay:1.2s}
+#navidad .luz:nth-child(5n+5){color:#fb8c00;background:#fb8c00;animation-delay:1.6s}
+#navidad .cable{
+  position:absolute;left:8px;right:8px;top:6px;height:2px;
+  background:linear-gradient(90deg,#2e7d32,#1b5e20);opacity:.55;border-radius:2px;
+}
+
+#navidad .estrella{
+  position:absolute;width:42px;height:42px;
+  filter:drop-shadow(0 0 8px #ffe082) drop-shadow(0 0 16px #ffd54f);
+  animation:brilla 3.2s ease-in-out infinite;
+}
+#navidad .estrella svg{display:block;width:100%;height:100%}
+
+#navidad .banner{
+  position:absolute;left:50%;bottom:68px;transform:translateX(-50%);
+  background:#1d2733e6;color:#ffd54f;font-weight:800;
+  font-size:28px;letter-spacing:1px;padding:6px 22px;border-radius:999px;
+  box-shadow:0 4px 16px #0004,0 0 0 2px #ffd54f88;
+  white-space:nowrap;font-family:inherit;
+}
+#navidad canvas.fuegos{
+  position:absolute;inset:0;width:100%;height:100%;
+}
+
+#navidad .reyes{
+  position:absolute;left:0;right:0;bottom:58px;height:36px;
+  overflow:hidden;
+}
+#navidad.con-banner .reyes{bottom:118px}
+#navidad .caravana{
+  position:absolute;bottom:0;white-space:nowrap;font-size:28px;line-height:1;
+  filter:drop-shadow(0 1px 1px #0005);
+  opacity:.9;
+  animation:cruza 18s linear infinite;
+}
+
+@keyframes cae{
+  0%{transform:translate3d(0,-10vh,0) rotate(0deg)}
+  100%{transform:translate3d(18px,110vh,0) rotate(220deg)}
+}
+@keyframes titila{
+  0%,100%{opacity:.45;transform:scale(.92)}
+  50%{opacity:1;transform:scale(1.08)}
+}
+@keyframes brilla{
+  0%,100%{opacity:.7;transform:scale(.94) rotate(-8deg)}
+  50%{opacity:1;transform:scale(1.08) rotate(8deg)}
+}
+@keyframes cruza{
+  0%{transform:translateX(-40%)}
+  100%{transform:translateX(110vw)}
+}
+
+#navidad.estatico .copo,
+#navidad.estatico .luz,
+#navidad.estatico .estrella,
+#navidad.estatico .caravana{
+  animation:none!important;
+}
+#navidad.estatico .copo{top:auto}
+#navidad.estatico .copo:nth-child(1){top:12%;left:8%}
+#navidad.estatico .copo:nth-child(2){top:22%;left:28%}
+#navidad.estatico .copo:nth-child(3){top:18%;left:52%}
+#navidad.estatico .copo:nth-child(4){top:30%;left:74%}
+#navidad.estatico .copo:nth-child(5){top:48%;left:14%}
+#navidad.estatico .copo:nth-child(6){top:58%;left:40%}
+#navidad.estatico .copo:nth-child(7){top:66%;left:68%}
+#navidad.estatico .copo:nth-child(8){top:78%;left:22%}
+#navidad.estatico .copo:nth-child(9){top:84%;left:86%}
+#navidad.estatico .copo:nth-child(10){top:40%;left:90%}
+#navidad.estatico .luz{opacity:.9;transform:none}
+#navidad.estatico .estrella{opacity:1;transform:none}
+#navidad.estatico .caravana{left:18%;transform:none}
+
+@media (max-width:700px){
+  #navidad .luces{height:16px;padding:1px 6px 0}
+  #navidad .luz{width:8px;height:11px}
+  #navidad .banner{font-size:18px;top:auto;bottom:168px;padding:4px 14px}
+  #navidad .estrella{width:28px;height:28px}
+  #navidad .reyes{top:auto;bottom:168px;height:32px}
+  #navidad.con-banner .reyes{bottom:208px}
+  #navidad .caravana{font-size:20px}
+  #navidad .caravana{font-size:22px}
+  #navidad .copo{font-size:14px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  #navidad .copo,
+  #navidad .luz,
+  #navidad .estrella,
+  #navidad .caravana{animation:none!important}
+}
