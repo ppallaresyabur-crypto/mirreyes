@@ -128,12 +128,19 @@
       return;
     }
     var r = ancla.getBoundingClientRect();
-    var size = star.offsetWidth || 42;
-    var left = Math.min(window.innerWidth - size - 8, Math.max(8, r.right + 6));
+    var size = star.offsetWidth || 72;
+    var left = Math.min(window.innerWidth - size - 8, Math.max(8, r.right + 8));
     var top = Math.max(10, r.top + (r.height - size) / 2);
+    var reloj = document.getElementById("reloj");
+    if (reloj) {
+      var rr = reloj.getBoundingClientRect();
+      left = Math.min(left, rr.left - size - 8);
+      left = Math.max(r.right + 4, left);
+      if (left + size > rr.left - 4) left = Math.max(8, rr.left - size - 6);
+    }
     if (window.innerWidth <= 700) {
       left = Math.min(window.innerWidth - size - 56, Math.max(8, r.right + 6));
-      top = Math.max(20, r.top + (r.height - size) / 2);
+      top = Math.max(18, r.top + (r.height - size) / 2);
     }
     star.style.left = left + "px";
     star.style.top = top + "px";
@@ -263,7 +270,7 @@
     var n = 14;
     for (var i = 0; i < n; i++) {
       var a = (Math.PI * 2 * i) / n;
-      var v = 1.1 + Math.random() * 1.4;
+      var v = 1.9 + Math.random() * 2.2;
       fuegos.push({
         x: cx,
         y: cy,
@@ -300,7 +307,7 @@
       ctx.globalAlpha = Math.max(0, p.vida);
       ctx.fillStyle = p.color;
       ctx.beginPath();
-      ctx.arc(p.x, p.y, 2, 0, Math.PI * 2);
+      ctx.arc(p.x, p.y, 3.6, 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.globalAlpha = 1;
