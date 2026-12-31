@@ -87,7 +87,7 @@
   }
 
   function efectosDelDia(n) {
-    var lista = ["nieve", "luces", "estrella"];
+    var lista = ["nieve", "luces", "estrella", "santa", "belen"];
     if (esFeliz(n)) lista.push("feliz");
     if (esReyes(n)) lista.push("reyes");
     return lista;
@@ -108,6 +108,109 @@
     );
   }
 
+  function santaSvg() {
+    return (
+      '<svg viewBox="0 0 860 220" aria-hidden="true">' +
+      '<g fill="none" stroke="#ffe082" stroke-width="3" opacity=".85">' +
+      '<path d="M430 118 C520 108 610 112 700 124"/>' +
+      '<path d="M430 128 C530 124 620 130 710 140"/>' +
+      "</g>" +
+      '<g transform="translate(700 78)">' +
+      '<ellipse cx="70" cy="78" rx="62" ry="28" fill="#8d4b2a"/>' +
+      '<path d="M18 78 Q70 18 128 78" fill="#c62828"/>' +
+      '<circle cx="78" cy="52" r="22" fill="#f3c7a6"/>' +
+      '<path d="M56 48 Q78 18 104 50" fill="#c62828"/>' +
+      '<circle cx="104" cy="46" r="8" fill="#fff"/>' +
+      '<path d="M60 62 Q78 78 98 62" fill="#fff"/>' +
+      '<rect x="40" y="78" width="78" height="22" rx="8" fill="#b71c1c"/>' +
+      '<circle cx="48" cy="108" r="10" fill="#3e2723"/>' +
+      '<circle cx="108" cy="108" r="10" fill="#3e2723"/>' +
+      "</g>" +
+      reno(560, 86) +
+      reno(470, 78) +
+      reno(380, 88) +
+      "</svg>"
+    );
+  }
+
+  function reno(x, y) {
+    return (
+      '<g transform="translate(' +
+      x +
+      " " +
+      y +
+      ')">' +
+      '<ellipse cx="48" cy="52" rx="40" ry="22" fill="#8d6e63"/>' +
+      '<circle cx="86" cy="40" r="16" fill="#a1887f"/>' +
+      '<path d="M78 28 L70 8 M86 26 L92 6 M96 30 L112 14" stroke="#5d4037" stroke-width="3" fill="none"/>' +
+      '<circle cx="92" cy="38" r="2.5" fill="#3e2723"/>' +
+      '<rect x="28" y="68" width="8" height="22" rx="3" fill="#6d4c41"/>' +
+      '<rect x="58" y="68" width="8" height="22" rx="3" fill="#6d4c41"/>' +
+      "</g>"
+    );
+  }
+
+  function belenSvg() {
+    return (
+      '<svg viewBox="0 0 420 340" aria-hidden="true">' +
+      '<polygon fill="#ffe082" points="210,8 222,40 256,40 228,60 238,92 210,72 182,92 192,60 164,40 198,40"/>' +
+      '<path d="M40 168 L210 48 L380 168 Z" fill="#6d4c41"/>' +
+      '<path d="M62 168 L210 68 L358 168 Z" fill="#8d6e63"/>' +
+      '<rect x="78" y="168" width="264" height="132" fill="#d7ccc8"/>' +
+      '<rect x="78" y="168" width="18" height="132" fill="#5d4037"/>' +
+      '<rect x="324" y="168" width="18" height="132" fill="#5d4037"/>' +
+      '<ellipse cx="210" cy="292" rx="150" ry="16" fill="#0002"/>' +
+      '<g transform="translate(118 176)">' +
+      '<circle cx="36" cy="28" r="18" fill="#f3c7a6"/>' +
+      '<path d="M16 28 Q36 4 56 28" fill="#5d4037"/>' +
+      '<path d="M14 50 Q36 42 58 50 L64 112 L8 112 Z" fill="#1565c0"/>' +
+      "</g>" +
+      '<g transform="translate(250 176)">' +
+      '<circle cx="36" cy="28" r="18" fill="#f3c7a6"/>' +
+      '<path d="M14 30 Q36 2 58 30 L62 52 L10 52 Z" fill="#6a1b9a"/>' +
+      '<path d="M12 54 Q36 46 60 54 L66 112 L6 112 Z" fill="#7b1fa2"/>' +
+      "</g>" +
+      '<g transform="translate(168 248)">' +
+      '<rect x="8" y="18" width="68" height="28" rx="6" fill="#efebe9" stroke="#8d6e63"/>' +
+      '<circle cx="42" cy="16" r="12" fill="#f3c7a6"/>' +
+      '<path d="M28 16 Q42 4 56 16" fill="#fff8e1"/>' +
+      "</g>" +
+      "</svg>"
+    );
+  }
+
+  function magosSvg() {
+    return (
+      '<svg viewBox="0 0 560 180" aria-hidden="true">' +
+      mago(20, "#c62828", "#ffd54f") +
+      mago(200, "#1565c0", "#ffe082") +
+      mago(380, "#2e7d32", "#fff8e1") +
+      "</svg>"
+    );
+  }
+
+  function mago(x, manto, corona) {
+    return (
+      '<g transform="translate(' +
+      x +
+      ' 8)">' +
+      '<ellipse cx="78" cy="128" rx="62" ry="28" fill="#8d6e63"/>' +
+      '<circle cx="128" cy="108" r="16" fill="#a1887f"/>' +
+      '<path d="M118 96 L112 78 M130 94 L138 76" stroke="#5d4037" stroke-width="3" fill="none"/>' +
+      '<rect x="48" y="136" width="10" height="28" rx="3" fill="#6d4c41"/>' +
+      '<rect x="92" y="136" width="10" height="28" rx="3" fill="#6d4c41"/>' +
+      '<circle cx="70" cy="58" r="18" fill="#f3c7a6"/>' +
+      '<path d="M50 52 L58 28 L70 46 L82 28 L90 52 Z" fill="' +
+      corona +
+      '"/>' +
+      '<path d="M46 78 Q70 68 94 78 L102 128 L38 128 Z" fill="' +
+      manto +
+      '"/>' +
+      '<rect x="96" y="86" width="16" height="12" rx="2" fill="#ffd54f"/>' +
+      "</g>"
+    );
+  }
+
   function asegurarCapa() {
     if (capa) return capa;
     capa = document.createElement("div");
@@ -118,42 +221,14 @@
     return capa;
   }
 
-  function colocarEstrella() {
-    var star = capa && capa.querySelector(".estrella");
-    if (!star) return;
-    var ancla = document.getElementById("fecha") || document.querySelector(".clk") || document.querySelector(".top");
-    if (!ancla) {
-      star.style.top = "10px";
-      star.style.left = "12px";
-      return;
-    }
-    var r = ancla.getBoundingClientRect();
-    var size = star.offsetWidth || 72;
-    var left = Math.min(window.innerWidth - size - 8, Math.max(8, r.right + 8));
-    var top = Math.max(10, r.top + (r.height - size) / 2);
-    var reloj = document.getElementById("reloj");
-    if (reloj) {
-      var rr = reloj.getBoundingClientRect();
-      left = Math.min(left, rr.left - size - 8);
-      left = Math.max(r.right + 4, left);
-      if (left + size > rr.left - 4) left = Math.max(8, rr.left - size - 6);
-    }
-    if (window.innerWidth <= 700) {
-      left = Math.min(window.innerWidth - size - 56, Math.max(8, r.right + 6));
-      top = Math.max(18, r.top + (r.height - size) / 2);
-    }
-    star.style.left = left + "px";
-    star.style.top = top + "px";
-  }
-
   function htmlCopos() {
     var html = '<div class="nieve">';
-    var n = window.innerWidth <= 700 ? 6 : 8;
+    var n = window.innerWidth <= 700 ? 5 : 6;
     for (var i = 0; i < n; i++) {
       var cls = i % 3 === 0 ? " g" : i % 3 === 1 ? " s" : "";
-      var left = 6 + ((i * 11.3) % 88);
-      var dur = 12 + (i % 4) * 1.8;
-      var delay = -(i * 1.5);
+      var left = 4 + ((i * 15.7) % 86);
+      var dur = 13 + (i % 4) * 1.8;
+      var delay = -(i * 1.7);
       html +=
         '<span class="copo' +
         cls +
@@ -169,16 +244,40 @@
   }
 
   function htmlLuces() {
-    var n = window.innerWidth <= 700 ? 12 : 18;
+    var n = window.innerWidth <= 700 ? 10 : 14;
     var html = '<div class="cable"></div><div class="luces">';
     for (var i = 0; i < n; i++) html += '<span class="luz"></span>';
     return html + "</div>";
+  }
+
+  function htmlSanta() {
+    return (
+      '<div class="santa">' +
+      santaSvg() +
+      '<span class="destello"></span><span class="destello"></span><span class="destello"></span><span class="destello"></span><span class="destello"></span>' +
+      "</div>"
+    );
+  }
+
+  function htmlBelen() {
+    return (
+      '<div class="belen">' +
+      '<div class="portal">' +
+      belenSvg() +
+      "</div>" +
+      '<div class="magos">' +
+      magosSvg() +
+      "</div>" +
+      "</div>"
+    );
   }
 
   function htmlEfecto(n, efecto) {
     if (efecto === "nieve") return htmlCopos();
     if (efecto === "luces") return htmlLuces();
     if (efecto === "estrella") return '<div class="estrella">' + estrellaSvg() + "</div>";
+    if (efecto === "santa") return htmlSanta();
+    if (efecto === "belen") return htmlBelen();
     if (efecto === "feliz") {
       return (
         '<div class="banner">' +
@@ -207,7 +306,6 @@
     capa.hidden = false;
     capa.className = (REDUCIR ? "estatico" : "") + (efecto === "feliz" ? " con-banner" : "");
     capa.innerHTML = htmlEfecto(n, efecto);
-    if (efecto === "estrella") colocarEstrella();
     activo = true;
     efectoPuesto = efecto;
     if (efecto === "feliz" && !REDUCIR) arrancarFuegos();
@@ -265,12 +363,12 @@
     var w = window.innerWidth;
     var h = window.innerHeight;
     var cx = w * (0.28 + Math.random() * 0.44);
-    var cy = h * (0.1 + Math.random() * 0.16);
+    var cy = h * (0.12 + Math.random() * 0.18);
     var color = ["#ffd54f", "#ef5350", "#66bb6a", "#42a5f5", "#ff8a65"][(Math.random() * 5) | 0];
-    var n = 14;
+    var n = 16;
     for (var i = 0; i < n; i++) {
       var a = (Math.PI * 2 * i) / n;
-      var v = 1.9 + Math.random() * 2.2;
+      var v = 3.2 + Math.random() * 3.4;
       fuegos.push({
         x: cx,
         y: cy,
@@ -289,7 +387,7 @@
       return;
     }
     if (!ultimoLanzamiento) ultimoLanzamiento = ts;
-    if (ts - ultimoLanzamiento > 1100) {
+    if (ts - ultimoLanzamiento > 1000) {
       lanzarRafaga();
       ultimoLanzamiento = ts;
     }
@@ -298,8 +396,8 @@
       var p = fuegos[i];
       p.x += p.vx;
       p.y += p.vy;
-      p.vy += 0.02;
-      p.vida -= 0.018;
+      p.vy += 0.03;
+      p.vida -= 0.014;
       if (p.vida <= 0) {
         fuegos.splice(i, 1);
         continue;
@@ -307,7 +405,7 @@
       ctx.globalAlpha = Math.max(0, p.vida);
       ctx.fillStyle = p.color;
       ctx.beginPath();
-      ctx.arc(p.x, p.y, 3.6, 0, Math.PI * 2);
+      ctx.arc(p.x, p.y, 9, 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.globalAlpha = 1;
@@ -332,8 +430,6 @@
     if (next !== firma) {
       transicion(n, efecto);
       firma = next;
-    } else if (efecto === "estrella") {
-      colocarEstrella();
     }
   }
 
@@ -346,10 +442,7 @@
   function iniciar() {
     asegurarCapa();
     window.addEventListener("resize", function () {
-      if (activo) {
-        if (efectoPuesto === "estrella") colocarEstrella();
-        if (canvas) ajustarCanvas();
-      }
+      if (canvas) ajustarCanvas();
     });
     document.addEventListener("visibilitychange", function () {
       if (document.visibilityState === "hidden") detenerFuegos();
