@@ -110,42 +110,48 @@
 
   function santaSvg() {
     return (
-      '<svg viewBox="0 0 860 220" aria-hidden="true">' +
-      '<g fill="none" stroke="#ffe082" stroke-width="3" opacity=".85">' +
-      '<path d="M430 118 C520 108 610 112 700 124"/>' +
-      '<path d="M430 128 C530 124 620 130 710 140"/>' +
+      '<svg viewBox="0 0 900 240" aria-hidden="true">' +
+      '<g fill="none" stroke="#f6d98a" stroke-width="4" stroke-linecap="round">' +
+      '<path d="M168 132 C230 118 290 122 348 136"/>' +
+      '<path d="M168 146 C236 138 296 142 352 152"/>' +
       "</g>" +
-      '<g transform="translate(700 78)">' +
-      '<ellipse cx="70" cy="78" rx="62" ry="28" fill="#8d4b2a"/>' +
-      '<path d="M18 78 Q70 18 128 78" fill="#c62828"/>' +
-      '<circle cx="78" cy="52" r="22" fill="#f3c7a6"/>' +
-      '<path d="M56 48 Q78 18 104 50" fill="#c62828"/>' +
-      '<circle cx="104" cy="46" r="8" fill="#fff"/>' +
-      '<path d="M60 62 Q78 78 98 62" fill="#fff"/>' +
-      '<rect x="40" y="78" width="78" height="22" rx="8" fill="#b71c1c"/>' +
-      '<circle cx="48" cy="108" r="10" fill="#3e2723"/>' +
-      '<circle cx="108" cy="108" r="10" fill="#3e2723"/>' +
+      '<g transform="translate(8 62)">' +
+      '<path d="M18 118 H150" stroke="#5d4037" stroke-width="6" stroke-linecap="round"/>' +
+      '<path d="M28 118 Q22 132 40 132 H138 Q154 132 148 118" fill="none" stroke="#6d4c41" stroke-width="5"/>' +
+      '<path d="M22 78 Q28 46 78 42 H132 Q156 48 150 86 L142 112 H30 Z" fill="#c62828"/>' +
+      '<path d="M30 86 H142" stroke="#ffd54f" stroke-width="4"/>' +
+      '<circle cx="96" cy="58" r="20" fill="#f6d2b0"/>' +
+      '<path d="M74 54 Q78 28 104 30 Q124 34 118 56" fill="#c62828"/>' +
+      '<rect x="74" y="50" width="46" height="8" rx="3" fill="#fff"/>' +
+      '<circle cx="76" cy="36" r="7" fill="#fff"/>' +
+      '<path d="M80 64 Q96 86 114 64 Q108 78 96 80 Q84 78 80 64" fill="#fff"/>' +
+      '<circle cx="104" cy="56" r="2.2" fill="#3e2723"/>' +
+      '<path d="M78 78 Q96 70 118 80 L122 104 H74 Z" fill="#b71c1c"/>' +
       "</g>" +
-      reno(560, 86) +
-      reno(470, 78) +
-      reno(380, 88) +
+      reno(250, 78, false) +
+      reno(430, 70, false) +
+      reno(610, 78, true) +
       "</svg>"
     );
   }
 
-  function reno(x, y) {
+  function reno(x, y, guia) {
     return (
       '<g transform="translate(' +
       x +
       " " +
       y +
       ')">' +
-      '<ellipse cx="48" cy="52" rx="40" ry="22" fill="#8d6e63"/>' +
-      '<circle cx="86" cy="40" r="16" fill="#a1887f"/>' +
-      '<path d="M78 28 L70 8 M86 26 L92 6 M96 30 L112 14" stroke="#5d4037" stroke-width="3" fill="none"/>' +
-      '<circle cx="92" cy="38" r="2.5" fill="#3e2723"/>' +
-      '<rect x="28" y="68" width="8" height="22" rx="3" fill="#6d4c41"/>' +
-      '<rect x="58" y="68" width="8" height="22" rx="3" fill="#6d4c41"/>' +
+      '<ellipse cx="52" cy="62" rx="42" ry="24" fill="#8d6e63"/>' +
+      '<path d="M78 52 Q96 36 108 48" fill="#a1887f"/>' +
+      '<circle cx="112" cy="46" r="16" fill="#a1887f"/>' +
+      '<ellipse cx="126" cy="50" rx="8" ry="6" fill="#bcaaa4"/>' +
+      (guia ? '<circle cx="132" cy="50" r="4" fill="#e53935"/>' : "") +
+      '<path d="M104 32 L96 8 M112 30 L118 6 M122 34 L138 16" stroke="#5d4037" stroke-width="3.5" fill="none" stroke-linecap="round"/>' +
+      '<circle cx="118" cy="44" r="2.4" fill="#3e2723"/>' +
+      '<rect x="28" y="80" width="8" height="28" rx="3" fill="#6d4c41"/>' +
+      '<rect x="48" y="82" width="8" height="26" rx="3" fill="#6d4c41"/>' +
+      '<rect x="66" y="80" width="8" height="28" rx="3" fill="#6d4c41"/>' +
       "</g>"
     );
   }
@@ -252,10 +258,10 @@
 
   function htmlSanta() {
     return (
-      '<div class="santa">' +
+      '<div class="santa"><div class="santa-rumbo">' +
       santaSvg() +
       '<span class="destello"></span><span class="destello"></span><span class="destello"></span><span class="destello"></span><span class="destello"></span>' +
-      "</div>"
+      "</div></div>"
     );
   }
 
