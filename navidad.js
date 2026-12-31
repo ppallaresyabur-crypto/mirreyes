@@ -13,8 +13,11 @@
   var raf = 0;
   var fuegos = [];
   var firma = "";
+  var efectoPuesto = "";
   var activo = false;
   var cicloTimer = 0;
+  var fadeTimer = 0;
+  var FADE_MS = 700;
 
   function partesMx(d) {
     var fmt = new Intl.DateTimeFormat("en-US", {
@@ -83,9 +86,17 @@
     return "¡Feliz " + anio + "!";
   }
 
-  /* 1 min encendido, 1 min apagado, alineado al reloj. */
-  function rafagaOn(n) {
-    return n.min % 2 === 0;
+  function efectosDelDia(n) {
+    var lista = ["nieve", "luces", "estrella"];
+    if (esFeliz(n)) lista.push("feliz");
+    if (esReyes(n)) lista.push("reyes");
+    return lista;
+  }
+
+  function efectoActual(n) {
+    var lista = efectosDelDia(n);
+    var mins = n.h * 60 + n.min;
+    return lista[mins % lista.length];
   }
 
   function estrellaSvg() {
@@ -130,12 +141,12 @@
 
   function htmlCopos() {
     var html = '<div class="nieve">';
-    var n = window.innerWidth <= 700 ? 8 : 10;
+    var n = window.innerWidth <= 700 ? 6 : 8;
     for (var i = 0; i < n; i++) {
       var cls = i % 3 === 0 ? " g" : i % 3 === 1 ? " s" : "";
-      var left = 4 + ((i * 9.7) % 92);
-      var dur = 11 + (i % 5) * 1.6;
-      var delay = -(i * 1.3);
+      var left = 6 + ((i * 11.3) % 88);
+      var dur = 12 + (i % 4) * 1.8;
+      var delay = -(i * 1.5);
       html +=
         '<span class="copo' +
         cls +
@@ -151,40 +162,68 @@
   }
 
   function htmlLuces() {
-    var n = window.innerWidth <= 700 ? 14 : 22;
+    var n = window.innerWidth <= 700 ? 12 : 18;
     var html = '<div class="cable"></div><div class="luces">';
     for (var i = 0; i < n; i++) html += '<span class="luz"></span>';
     return html + "</div>";
   }
 
-  function pintar(n, on) {
+  function htmlEfecto(n, efecto) {
+    if (efecto === "nieve") return htmlCopos();
+    if (efecto === "luces") return htmlLuces();
+    if (efecto === "estrella") return '<div class="estrella">' + estrellaSvg() + "</div>";
+    if (efecto === "feliz") {
+      return (
+        '<div class="banner">' +
+        textoFeliz(n) +
+        "</div>" +
+        (REDUCIR ? "" : '<canvas class="fuegos"></canvas>')
+      );
+    }
+    if (efecto === "reyes") {
+      return '<div class="reyes"><div class="caravana">🐪 👑 &nbsp; 🐪 👑 &nbsp; 🐪 👑</div></div>';
+    }
+    return "";
+  }
+
+  function pintarAhora(n, efecto) {
     asegurarCapa();
-    if (!on) {
-      detener();
+    detenerFuegos();
+    if (!efecto) {
       capa.hidden = true;
       capa.innerHTML = "";
       capa.className = "";
       activo = false;
+      efectoPuesto = "";
       return;
     }
-    var feliz = esFeliz(n);
-    var reyes = esReyes(n);
     capa.hidden = false;
-    capa.className = (REDUCIR ? "estatico" : "") + (feliz ? " con-banner" : "");
-    var html = htmlLuces() + htmlCopos();
-    html += '<div class="estrella">' + estrellaSvg() + "</div>";
-    if (feliz) {
-      html += '<div class="banner">' + textoFeliz(n) + "</div>";
-      if (!REDUCIR) html += '<canvas class="fuegos"></canvas>';
-    }
-    if (reyes) {
-      html += '<div class="reyes"><div class="caravana">🐪 👑 &nbsp; 🐪 👑 &nbsp; 🐪 👑</div></div>';
-    }
-    capa.innerHTML = html;
-    colocarEstrella();
+    capa.className = (REDUCIR ? "estatico" : "") + (efecto === "feliz" ? " con-banner" : "");
+    capa.innerHTML = htmlEfecto(n, efecto);
+    if (efecto === "estrella") colocarEstrella();
     activo = true;
-    if (feliz && !REDUCIR) arrancarFuegos();
-    else detenerFuegos();
+    efectoPuesto = efecto;
+    if (efecto === "feliz" && !REDUCIR) arrancarFuegos();
+  }
+
+  function transicion(n, efecto) {
+    asegurarCapa();
+    if (fadeTimer) {
+      clearTimeout(fadeTimer);
+      fadeTimer = 0;
+    }
+    if (!efectoPuesto || REDUCIR || !activo) {
+      pintarAhora(n, efecto);
+      if (capa) capa.classList.remove("cambio");
+      return;
+    }
+    capa.classList.add("cambio");
+    fadeTimer = setTimeout(function () {
+      fadeTimer = 0;
+      pintarAhora(n, efecto);
+      void capa.offsetWidth;
+      capa.classList.remove("cambio");
+    }, FADE_MS);
   }
 
   function detenerFuegos() {
@@ -195,10 +234,6 @@
     fuegos = [];
     canvas = null;
     ctx = null;
-  }
-
-  function detener() {
-    detenerFuegos();
   }
 
   function arrancarFuegos() {
@@ -213,7 +248,7 @@
 
   function ajustarCanvas() {
     if (!canvas) return;
-    var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    var dpr = Math.min(window.devicePixelRatio || 1, 1.25);
     canvas.width = Math.floor(window.innerWidth * dpr);
     canvas.height = Math.floor(window.innerHeight * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -222,13 +257,13 @@
   function lanzarRafaga() {
     var w = window.innerWidth;
     var h = window.innerHeight;
-    var cx = w * (0.25 + Math.random() * 0.5);
-    var cy = h * (0.12 + Math.random() * 0.18);
+    var cx = w * (0.28 + Math.random() * 0.44);
+    var cy = h * (0.1 + Math.random() * 0.16);
     var color = ["#ffd54f", "#ef5350", "#66bb6a", "#42a5f5", "#ff8a65"][(Math.random() * 5) | 0];
-    var n = 18;
+    var n = 14;
     for (var i = 0; i < n; i++) {
       var a = (Math.PI * 2 * i) / n;
-      var v = 1.2 + Math.random() * 1.6;
+      var v = 1.1 + Math.random() * 1.4;
       fuegos.push({
         x: cx,
         y: cy,
@@ -247,7 +282,7 @@
       return;
     }
     if (!ultimoLanzamiento) ultimoLanzamiento = ts;
-    if (ts - ultimoLanzamiento > 900) {
+    if (ts - ultimoLanzamiento > 1100) {
       lanzarRafaga();
       ultimoLanzamiento = ts;
     }
@@ -257,7 +292,7 @@
       p.x += p.vx;
       p.y += p.vy;
       p.vy += 0.02;
-      p.vida -= 0.016;
+      p.vida -= 0.018;
       if (p.vida <= 0) {
         fuegos.splice(i, 1);
         continue;
@@ -265,7 +300,7 @@
       ctx.globalAlpha = Math.max(0, p.vida);
       ctx.fillStyle = p.color;
       ctx.beginPath();
-      ctx.arc(p.x, p.y, 2.2, 0, Math.PI * 2);
+      ctx.arc(p.x, p.y, 2, 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.globalAlpha = 1;
@@ -274,12 +309,23 @@
 
   function aplicar() {
     var n = ahora();
-    var on = enTemporada(n) && rafagaOn(n);
-    var next = on ? [n.y, n.m, n.d, n.h >= 18 ? 1 : 0, esFeliz(n) ? 1 : 0, esReyes(n) ? 1 : 0, n.min].join("-") : "off";
+    if (!enTemporada(n)) {
+      if (firma !== "off") {
+        if (fadeTimer) {
+          clearTimeout(fadeTimer);
+          fadeTimer = 0;
+        }
+        pintarAhora(n, "");
+        firma = "off";
+      }
+      return;
+    }
+    var efecto = efectoActual(n);
+    var next = [n.y, n.m, n.d, efecto, n.min].join("-");
     if (next !== firma) {
-      pintar(n, on);
+      transicion(n, efecto);
       firma = next;
-    } else if (on) {
+    } else if (efecto === "estrella") {
       colocarEstrella();
     }
   }
@@ -294,7 +340,7 @@
     asegurarCapa();
     window.addEventListener("resize", function () {
       if (activo) {
-        colocarEstrella();
+        if (efectoPuesto === "estrella") colocarEstrella();
         if (canvas) ajustarCanvas();
       }
     });

@@ -2,7 +2,10 @@
 #navidad{
   position:fixed;inset:0;z-index:4;pointer-events:none;overflow:hidden;
   contain:strict;
+  opacity:1;
+  transition:opacity .7s ease;
 }
+#navidad.cambio{opacity:0}
 #navidad[hidden]{display:none!important}
 
 #navidad .nieve{position:absolute;inset:0}
@@ -57,7 +60,6 @@
   position:absolute;left:0;right:0;bottom:58px;height:36px;
   overflow:hidden;
 }
-#navidad.con-banner .reyes{bottom:118px}
 #navidad .caravana{
   position:absolute;bottom:0;white-space:nowrap;font-size:28px;line-height:1;
   filter:drop-shadow(0 1px 1px #0005);
@@ -109,13 +111,13 @@
   #navidad .banner{font-size:18px;top:auto;bottom:168px;padding:4px 14px}
   #navidad .estrella{width:28px;height:28px}
   #navidad .reyes{top:auto;bottom:168px;height:32px}
-  #navidad.con-banner .reyes{bottom:208px}
   #navidad .caravana{font-size:20px}
   #navidad .caravana{font-size:22px}
   #navidad .copo{font-size:14px}
 }
 
 @media (prefers-reduced-motion:reduce){
+  #navidad{transition:none}
   #navidad .copo,
   #navidad .luz,
   #navidad .estrella,

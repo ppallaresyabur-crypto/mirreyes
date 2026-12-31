@@ -1,4 +1,4 @@
-const CACHE = "mirreyes-navidad-v2";
+const CACHE = "mirreyes-navidad-v3";
 self.addEventListener("install", (e) => self.skipWaiting());
 self.addEventListener("activate", (e) =>
   e.waitUntil(
