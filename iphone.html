@@ -24,7 +24,7 @@
 <meta name="format-detection" content="telephone=no,date=no,address=no,email=no">
 <style>a[x-apple-data-detectors],a[href^="tel"]{color:inherit!important;text-decoration:none!important;font:inherit!important}</style>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><link rel="icon" href="icon-192.png"><link rel="stylesheet" href="navidad.css?v=2"><title>Pantalla Naciones Unidas</title>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><link rel="icon" href="icon-192.png"><link rel="stylesheet" href="navidad.css?v=3"><title>Pantalla Naciones Unidas</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{width:100%;min-height:490px;overflow-x:hidden}
@@ -1034,5 +1034,5 @@ window.addEventListener("pageshow",e=>{pintarFecha();if(e.persisted)alFrente();}
 document.querySelectorAll(".cp").forEach(function(b){b.onclick=function(){var c=b.dataset.c,ok=function(){b.textContent="✓ Copiada";setTimeout(function(){b.textContent="Copiar CLABE"},2000)};
 function fb(){var t=document.createElement("textarea");t.value=c;document.body.appendChild(t);t.select();try{document.execCommand("copy");ok()}catch(e){}document.body.removeChild(t)}
 if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(c).then(ok,fb)}else fb()}})})();</script>
-<script src="navidad.js?v=2"></script>
+<script src="navidad.js?v=3"></script>
 </body></html>
